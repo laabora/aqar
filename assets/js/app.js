@@ -69,10 +69,18 @@
     if (!slot || !API.Auth) return null;
     var s = await API.Auth.current();
     if (s) { API.touchPresence(); }
+    var html;
     if (s) {
-      slot.innerHTML = favLink() + '<a class="btn o sm" href="messages.html">رسايلي</a><a class="btn o sm" href="my-listings.html">وحداتي</a><a class="btn p sm" href="add-listing.html">أضف وحدتك</a>';
+      html = favLink() + '<a class="btn o sm" href="messages.html">رسايلي</a><a class="btn o sm" href="my-listings.html">وحداتي</a><a class="btn p sm" href="add-listing.html">أضف وحدتك</a>';
     } else {
-      slot.innerHTML = favLink() + '<a class="btn o sm" href="login.html">دخول</a><a class="btn g sm" href="login.html?mode=signup">أضف وحدتك</a>';
+      html = favLink() + '<a class="btn o sm" href="login.html">دخول</a><a class="btn g sm" href="login.html?mode=signup">أضف وحدتك</a>';
+    }
+    slot.innerHTML = html;
+    var mnav = document.querySelector(".mnav");
+    if (mnav) {
+      var acc = mnav.querySelector(".mnav-account");
+      if (!acc) { acc = document.createElement("div"); acc.className = "mnav-account"; mnav.appendChild(acc); }
+      acc.innerHTML = html;
     }
     return s;
   }
