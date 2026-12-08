@@ -21,6 +21,11 @@
   }
   window.toast = toast;
   function enMode() { return document.documentElement.lang === "en"; }
+  function tArea(s) {
+    if (!enMode() || s == null) return s;
+    var d = window.EN_DICT || {};
+    return d[String(s).trim()] || s;
+  }
   function arD(iso) {
     var d = iso instanceof Date ? iso : new Date(iso);
     if (!d || isNaN(d.getTime())) return "";
@@ -113,8 +118,8 @@
   }
   function specsHtml(p) {
     var out = [];
-    if (p.beds) out.push("<span><i>◼</i>" + p.beds + " غرف</span>");
-    if (p.baths) out.push("<span><i>◼</i>" + p.baths + " حمام</span>");
+    if (p.beds) out.push("<span><i>◼</i>" + p.beds + (enMode() ? (Number(p.beds) > 1 ? " bedrooms" : " bedroom") : " غرف") + "</span>");
+    if (p.baths) out.push("<span><i>◼</i>" + p.baths + (enMode() ? " bathrooms" : " حمام") + "</span>");
     if (p.size) out.push("<span><i>◼</i>" + p.size + " م²</span>");
     if (p.delivery) out.push("<span><i>◼</i>" + esc(p.delivery) + "</span>");
     return out.join("");
@@ -223,7 +228,7 @@
       '<div class="badges">' + (PROMOTED[p.id] ? '<span class="bdg" style="background:#b8860b;color:#fff">مميّز ★</span>' : '') + '<span class="bdg gold">' + esc(p.purpose) + '</span><span class="bdg">' + esc(p.type) + '</span>' + (p.verified ? '<span class="bdg" style="background:#1f7a4d">موثّق ✓</span>' : '') + (drop ? '<span class="bdg drop">نزل السعر</span>' : '') + '</div></a>' +
       '<div class="body"><div class="price">' + priceText(p) + '</div>' +
       '<h3><a href="' + href + '">' + esc(p.title) + '</a></h3>' +
-      '<div class="loc">📍 ' + esc(p.area) + (p.city ? " - " + esc(p.city) : "") + '</div>' +
+      '<div class="loc">📍 ' + esc(tArea(p.area)) + (p.city ? " - " + esc(tArea(p.city)) : "") + '</div>' +
       '<div class="specs">' + specsHtml(p) + '</div></div></article>';
   }
   function renderInto(el, items) { if (el) el.innerHTML = items.map(cardHtml).join(""); }
@@ -475,7 +480,7 @@
         '<div class="info">بيانات الإعلان مكتوبة من صاحب الوحدة. راجع المستندات والمساحة بنفسك قبل أي دفعة، ومتسلمش أي مبلغ قبل معاينة الوحدة والتعاقد الكتابي.</div></div>' +
       '</div><aside class="panel">' +
         '<h1>' + esc(p.title) + '</h1>' +
-        '<div style="color:var(--mut);font-size:14px">📍 ' + esc(p.area) + (p.city ? " - " + esc(p.city) : "") + '</div>' +
+        '<div style="color:var(--mut);font-size:14px">📍 ' + esc(tArea(p.area)) + (p.city ? " - " + esc(tArea(p.city)) : "") + '</div>' +
         '<div class="price">' + priceText(p) + '</div>' +
         (favDropped(p) ? '<div class="note" style="margin:8px 0;background:#fdecf2;border-color:#f7c6d8">السعر نزل من ' + money(favAll()[p.id].price) + ' ج.م لـ ' + money(p.price) + ' ج.م من وقت ما ضفتها للمفضلة.</div>' : '') +
         '<div class="ref">' + esc(p.purpose) + ' · ' + esc(p.type) + (p.verified ? ' · <span style="color:#1f7a4d;font-weight:700">موثّق ✓</span>' : '') + ' <span id="viewCount" style="color:var(--mut)"></span></div>' +
@@ -1315,7 +1320,7 @@
     }
     var rows = [
       ["السعر", function (p) { return priceText(p); }],
-      ["المنطقة", function (p) { return esc(p.area) + (p.city ? " - " + esc(p.city) : ""); }],
+      ["المنطقة", function (p) { return esc(tArea(p.area)) + (p.city ? " - " + esc(tArea(p.city)) : ""); }],
       ["المساحة", function (p) { return p.size ? p.size + " م²" : "—"; }],
       ["الغرف", function (p) { return p.beds || "—"; }],
       ["الحمامات", function (p) { return p.baths || "—"; }],
@@ -1355,7 +1360,7 @@
     if (q.type) bits.push(q.type);
     if (q.min_price || q.max_price) bits.push("من " + money(q.min_price || 0) + " لـ " + money(q.max_price || 0) + " ج.م");
     if (q.min_size) bits.push("من " + q.min_size + " م²");
-    if (q.beds) bits.push(q.beds + " غرف أو أكتر");
+    if (q.beds) bits.push(q.beds + (enMode() ? " bedrooms or more" : " غرف أو أكتر"));
     return bits.length ? bits.join(" · ") : "أي وحدة جديدة على الموقع";
   }
   async function initAlerts() {
@@ -1406,7 +1411,7 @@
       var budget = w.budget_max
         ? (w.budget_min ? money(w.budget_min) + " – " + money(w.budget_max) : "حتى " + money(w.budget_max)) + " ج.م"
         : "ميزانية مفتوحة";
-      var beds = w.beds ? arNum(w.beds) + " غرف" : "";
+      var beds = w.beds ? arNum(w.beds) + (enMode() ? " bedrooms" : " غرف") : "";
       var bits = [w.type, w.area, w.city].filter(Boolean).join(" · ");
       return '<div class="card" style="display:flex;flex-direction:column;gap:6px">' +
         '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="color:var(--navy)">مطلوب ' + esc(w.purpose === "إيجار" ? "للإيجار" : "للبيع") + '</b>' +
@@ -1501,7 +1506,7 @@
     document.title = "كارت " + p.title + " | " + (S.brand || "عقارات");
     var imgs = (p.images && p.images.length ? p.images : ["assets/img/facade.jpg"]).slice(0, 4);
     var rows = [["النوع", p.type], ["الغرض", p.purpose], ["المنطقة", p.area], ["المدينة", p.city],
-      ["المساحة", p.size ? p.size + " م²" : ""], ["الغرف", p.beds || ""],
+      ["المساحة", p.size ? p.size + (enMode() ? " m²" : " م²") : ""], ["الغرف", p.beds || ""],
       ["الحمامات", p.baths || ""], ["التشطيب", p.finishing], ["التسليم", p.delivery],
       ["الفرش", p.furnished ? "مفروشة" : "فاضية"]].filter(function (x) { return x[1] !== undefined && x[1] !== null && x[1] !== ""; });
     var contact = [];
@@ -1518,7 +1523,7 @@
         '<div style="font-size:11.5px;color:var(--mut);text-align:left;line-height:1.7">كارت وحدة<br>' + arD(new Date()) + '</div>' +
       '</div>' +
       '<h1 style="font-size:19px;margin:0 0 4px;line-height:1.5">' + esc(p.title) + '</h1>' +
-      '<div style="font-size:12.5px;color:var(--mut);margin-bottom:8px">📍 ' + esc(p.area) + (p.city ? " - " + esc(p.city) : "") + '</div>' +
+      '<div style="font-size:12.5px;color:var(--mut);margin-bottom:8px">📍 ' + esc(tArea(p.area)) + (p.city ? " - " + esc(tArea(p.city)) : "") + '</div>' +
       '<div style="font-size:21px;font-weight:800;color:var(--navy)">' + priceAr + '</div>' +
       (perMeter ? '<div style="font-size:12.5px;color:var(--mut);margin-bottom:10px">' + perMeter + '</div>' : '<div style="margin-bottom:10px"></div>') +
       '<div style="display:grid;grid-template-columns:' + (imgs.length === 1 ? '1fr' : '1fr 1fr') + ';gap:6px;margin-bottom:14px">' +

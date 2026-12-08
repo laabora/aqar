@@ -66,7 +66,7 @@
     /* ---- add listing ---- */
     "لازم تكتب عنوان واضح، المنطقة، النوع، والسعر.": "You need a clear title, the area, the type and the price.",
     "بنرفع الصور… (": "Uploading the photos… (", "بنحفظ الإعلان…": "Saving the listing…",
-    "بيع": "Sale", "وصلنا إعلانك ✅": "We received your listing ✅", "إعلانك دلوقتي": "Your listing is now",
+    "بيع": "Sale", "إيجار": "Rent", "الساحل الشمالي": "North Coast", "العلمين الجديدة": "New Alamein", "الطريق الصحراوي": "Desert Road", "الرحاب (بيانات قليلة)": "Rehab (little data)", "وصلنا إعلانك ✅": "We received your listing ✅", "إعلانك دلوقتي": "Your listing is now",
     ". بعد ما تتم الموافقة عليه هيظهر لكل الزوار في البحث باسم المنطقة، وهتشوف حالته في صفحة «وحداتي».": ". Once approved it appears to all visitors in search under its area, and you can follow its status in My listings.",
     "شوف إعلانك": "See your listing",
     "شيل أي رقم تليفون أو إيميل أو لينك من العنوان أو الوصف. التواصل بيتم جوه الموقع بعد ما الصفقة تتسجل.": "Remove any phone number, email or link from the title or the description. Contact runs on the site after the deal is recorded.",
