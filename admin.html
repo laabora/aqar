@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="الواحة للعقارات">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="assets/css/style.css?v=20261209h">
+<link rel="stylesheet" href="assets/css/style.css?v=20261209i">
 <meta property="og:title" content="لوحة الإدارة | الواحة للعقارات">
 <meta property="og:description" content="مراجعة الإعلانات قبل النشر ومتابعة فواتير الصفقات.">
 <meta property="og:type" content="website">
@@ -44,6 +44,8 @@
       <a class="tab" href="#" data-pane="rejected">المرفوضة</a>
       <a class="tab" href="#" data-pane="deals">الفواتير</a>
       <a class="tab" href="#" data-pane="chats">المحادثات</a>
+      <a class="tab" href="#" data-pane="promos">طلبات الترويج</a>
+      <a class="tab" href="#" data-pane="packages">باقات الترويج</a>
     </div>
     <div id="adminBox"><div class="empty">بنحمّل…</div></div>
   </div>
@@ -83,6 +85,60 @@
   async function showPane(pane) {
     tabs(pane);
     box.innerHTML = '<div class="empty">بنحمّل…</div>';
+    if (pane === "promos") {
+      var prs = [];
+      try { prs = await window.API.pendingPromotions(); } catch (e) { box.innerHTML = '<div class="empty">تعذر التحميل: ' + e.message + '</div>'; return; }
+      if (!prs.length) { box.innerHTML = '<div class="empty">مفيش طلبات ترويج مستنية.</div>'; return; }
+      box.innerHTML = prs.map(function (r) {
+        return '<div class="card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>' + esc((r.listing && r.listing.title) || 'وحدة') + '</b><span class="bdg gold">' + esc(r.package_name) + '</span></div>' +
+          '<div style="font-size:13px;color:var(--mut);margin:6px 0">' + r.days + ' يوم · ' + money(r.amount) + ' ج.م · ' + new Date(r.created_at).toLocaleString('ar-EG') + '</div>' +
+          (r.proof_url ? '<a href="#" data-proof="' + esc(r.proof_url) + '">صورة التحويل</a>' : '<span style="color:#b42318">مفيش صورة تحويل</span>') +
+          '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn g sm" data-promo-ok="' + r.id + '">تأكيد الدفع وتشغيل الترويج</button><button class="btn o sm" data-promo-no="' + r.id + '">رفض</button></div></div>';
+      }).join("");
+      box.querySelectorAll("[data-promo-ok]").forEach(function (b) {
+        b.addEventListener("click", async function () {
+          b.disabled = true;
+          try { await window.API.decidePromotion(b.getAttribute("data-promo-ok"), true); showPane("promos"); }
+          catch (e) { b.disabled = false; if (window.toast) window.toast("تعذر التأكيد: " + e.message, "err"); }
+        });
+      });
+      box.querySelectorAll("[data-promo-no]").forEach(function (b) {
+        b.addEventListener("click", async function () {
+          b.disabled = true;
+          try { await window.API.decidePromotion(b.getAttribute("data-promo-no"), false); showPane("promos"); }
+          catch (e) { b.disabled = false; if (window.toast) window.toast("تعذر الرفض: " + e.message, "err"); }
+        });
+      });
+      return;
+    }
+    if (pane === "packages") {
+      var ks = [];
+      try { ks = await window.API.promotionPackages(); } catch (e) { box.innerHTML = '<div class="empty">تعذر التحميل: ' + e.message + '</div>'; return; }
+      box.innerHTML = '<div class="note" style="margin-bottom:14px">دي باقات الترويج وأسعارها. السعر اللي بتحدده هنا هو اللي بيظهر للبائع، ومفيش أي سعر مكتوب في الكود.</div>' +
+        '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>الباقة</th><th>المدة (يوم)</th><th>السعر (ج.م)</th><th>مفعّلة</th><th></th></tr></thead><tbody>' +
+        ks.map(function (k) {
+          return '<tr><td>' + esc(k.name) + '</td>' +
+            '<td><input type="number" min="1" style="width:90px" data-kd="' + k.id + '" value="' + k.days + '"></td>' +
+            '<td><input type="number" min="0" style="width:130px" data-kp="' + k.id + '" value="' + (k.price === null ? '' : k.price) + '" placeholder="لسه متحددش"></td>' +
+            '<td><input type="checkbox" data-ka="' + k.id + '"' + (k.active ? ' checked' : '') + '></td>' +
+            '<td><button class="btn p sm" data-ks="' + k.id + '">حفظ</button></td></tr>';
+        }).join("") + '</tbody></table></div>';
+      box.querySelectorAll("[data-ks]").forEach(function (b) {
+        b.addEventListener("click", async function () {
+          var id = b.getAttribute("data-ks");
+          var d = Number(box.querySelector('[data-kd="' + id + '"]').value);
+          var pv = box.querySelector('[data-kp="' + id + '"]').value;
+          var ac = box.querySelector('[data-ka="' + id + '"]').checked;
+          b.disabled = true;
+          try {
+            await window.API.savePackage(id, { days: d, price: pv === '' ? null : Number(pv), active: ac });
+            if (window.toast) window.toast("تم الحفظ");
+            showPane("packages");
+          } catch (e) { b.disabled = false; if (window.toast) window.toast("تعذر الحفظ: " + e.message, "err"); }
+        });
+      });
+      return;
+    }
     if (pane === "chats") {
       var convs = [];
       try { convs = await window.API.allConversations(); } catch (e) { box.innerHTML = '<div class="empty">تعذر التحميل: ' + e.message + '</div>'; return; }
@@ -186,6 +242,16 @@
   });
   showPane("pending");
 })();
+
+document.addEventListener("click", async function (e) {
+  var a = e.target.closest && e.target.closest("[data-proof]");
+  if (!a) return;
+  e.preventDefault();
+  try {
+    var u = await window.API.proofSignedUrl(a.getAttribute("data-proof"));
+    window.open(u, "_blank");
+  } catch (err) { if (window.toast) window.toast("تعذر فتح صورة التحويل: " + err.message, "err"); }
+}, true);
 </script>
 <footer><div class="wrap">
   <div class="cols">
@@ -209,9 +275,9 @@
   </div>
   <div class="bottom"><span>© <span id="year">2026</span> <span data-site="brand">الواحة للعقارات</span> - جميع الحقوق محفوظة</span></div>
 </div></footer>
-<script src="assets/js/config.js?v=20261209h"></script>
-<script src="assets/js/api.js?v=20261209h"></script>
-<script src="assets/js/data.js?v=20261209h"></script>
-<script src="assets/js/app.js?v=20261209h"></script>
+<script src="assets/js/config.js?v=20261209i"></script>
+<script src="assets/js/api.js?v=20261209i"></script>
+<script src="assets/js/data.js?v=20261209i"></script>
+<script src="assets/js/app.js?v=20261209i"></script>
 </body>
 </html>
