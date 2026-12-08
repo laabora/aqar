@@ -20,6 +20,19 @@
     el._hide = setTimeout(function () { el.className = "sitettoast"; }, 4200);
   }
   window.toast = toast;
+  function arD(iso) {
+    var d = iso instanceof Date ? iso : new Date(iso);
+    if (!d || isNaN(d.getTime())) return "";
+    return d.toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Cairo" });
+  }
+  function arDT(iso) {
+    var d = iso instanceof Date ? iso : new Date(iso);
+    if (!d || isNaN(d.getTime())) return "";
+    return arD(d) + "، " + d.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Cairo" });
+  }
+  window.arD = arD; window.arDT = arDT;
+  function arNum(n, frac) { try { return Number(n).toLocaleString("ar-EG", { minimumFractionDigits: frac || 0, maximumFractionDigits: frac || 0 }); } catch (e) { return String(n); } }
+  window.arNum = arNum;
   function agoText(iso) {
     if (!iso) return "";
     var d = new Date(iso), diff = Date.now() - d.getTime();
@@ -32,7 +45,7 @@
     var dd = Math.floor(h / 24);
     if (dd === 1) return "امبارح";
     if (dd < 30) return "قبل " + dd + " يوم";
-    return "من " + d.toLocaleDateString("ar-EG");
+    return "من " + arD(d);
   }
   function priceText(p) {
     var unit = p.price_unit ? " / " + p.price_unit : "";
@@ -401,7 +414,7 @@
     if (p.price_unit) kv.push(["نوع السعر", p.price_unit]);
     if (p.floor) kv.push(["الطابق", p.floor]);
     kv.push(["الفرش", p.furnished ? "مفروشة" : "فاضية"]);
-    kv.push(["تاريخ الإعلان", new Date(p.created_at || Date.now()).toLocaleDateString("ar-EG")]);
+    kv.push(["تاريخ الإعلان", arD(p.created_at || Date.now())]);
     root.innerHTML =
       '<div class="crumbs"><a href="index.html">الرئيسية</a> / <a href="properties.html">الوحدات</a> / ' + esc(p.type) + ' في ' + esc(p.area) + '</div>' +
       '<div class="detail"><div>' +
@@ -440,6 +453,15 @@
       });
     }
     if (API.enabled && p.user_id) {
+      API.sellerRating(p.user_id).then(function (r) {
+        var el = document.getElementById("sellerSeen");
+        if (el && r && r.count) {
+          var sp = document.createElement("span");
+          sp.style.cssText = "display:inline-block;margin-inline-start:8px;color:#a35b00;font-weight:700";
+          sp.textContent = "★ " + arNum(r.avg, 1) + " (" + arNum(r.count) + " تقييم)";
+          el.parentNode.insertBefore(sp, el.nextSibling);
+        }
+      }).catch(function () {});
       API.sellerPublic(p.user_id).then(function (sp) {
         var el = document.getElementById("sellerSeen");
         if (el && sp && sp.last_seen_at) el.textContent = "صاحب الإعلان ظهر على الموقع " + agoText(sp.last_seen_at);
@@ -589,7 +611,7 @@
       : d.status === "waived" ? '<span class="bdg" style="background:#6b7280">معفي</span>'
       : '<span class="bdg gold">غير مدفوع</span>';
     return '<tr>' +
-      '<td>' + new Date(d.created_at).toLocaleDateString("ar-EG") + '</td>' +
+      '<td>' + arD(d.created_at) + '</td>' +
       '<td>' + esc(d.listing_title || "—") + '</td>' +
       '<td>' + money(d.sale_price) + ' ج.م</td>' +
       '<td>' + d.commission_rate + '%</td>' +
@@ -608,7 +630,7 @@
     }
     var me = document.getElementById("meEmail");
     if (me) me.textContent = s.user.email || "";
-    var rate = 1;
+    var rate = 1, myRate = { avg: 0, count: 0 };
     var items = [], deals = [], views = {}, offs = [], vws = [];
     try { items = await API.mine(); } catch (e) { box.innerHTML = '<div class="empty">تعذر تحميل إعلاناتك: ' + esc(e.message) + '</div>'; return; }
     if (items.length) {
@@ -622,7 +644,8 @@
       API.myDeals().then(function (d) { deals = d || []; }).catch(function (e) { console.warn(e.message); }),
       API.viewCounts(vIds).then(function (v) { views = v || {}; }).catch(function () {}),
       API.myOffersAsSeller().then(function (o) { offs = o || []; }).catch(function (e) { console.warn(e.message); }),
-      API.myViewings().then(function (v) { vws = v || []; }).catch(function (e) { console.warn(e.message); })
+      API.myViewings().then(function (v) { vws = v || []; }).catch(function (e) { console.warn(e.message); }),
+      API.sellerRating(s.user.id).then(function (r) { myRate = r; }).catch(function () {})
     ]);
 
     var totalSales = deals.reduce(function (a, d) { return a + Number(d.sale_price || 0); }, 0);
@@ -637,6 +660,7 @@
         '<div class="card" style="text-align:center"><div class="price" style="font-size:20px;color:#1f7a4d">' + money(paidComm) + '</div><div style="font-size:13px;color:var(--mut)">مدفوع</div></div>' +
         '<div class="card" style="text-align:center"><div class="price" style="font-size:20px;color:#a35b00">' + money(dueComm) + '</div><div style="font-size:13px;color:var(--mut)">متبقي مستحق</div></div>' +
       '</div>' +
+      (myRate.count ? '<div class="note" style="margin-bottom:18px">تقييم المشترين ليك: <b style="color:#a35b00">★ ' + arNum(myRate.avg, 1) + '</b> من ' + arNum(myRate.count) + ' تقييم.</div>' : '') +
       '<div class="note" style="margin-bottom:18px">نسبة الموقع الحالية: <b>' + rate + '%</b> من سعر البيع. بتتسجل على كل صفقة بسعر وقت التسجيل، وتقدر تعدّلها لكل صفقة لو اتفقت على غير كده.</div>';
 
     var dealsHtml = '<div class="card" style="margin-bottom:22px"><h3 style="margin-bottom:10px">تقرير الصفقات</h3>' +
@@ -699,7 +723,7 @@
           mineV.map(function (v) {
             return '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0;flex-wrap:wrap">' +
               '<div><b>' + esc((v.listing && v.listing.title) || "وحدة") + '</b><div style="font-size:13px;color:var(--mut)">' +
-              new Date(v.starts_at).toLocaleString("ar-EG", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) +
+              arDT(v.starts_at) +
               ' · ' + (v.status === "confirmed" ? "مؤكد" : "مستني تأكيدك") + '</div></div>' +
               '<div style="display:flex;gap:6px">' +
                 (v.status === "requested" ? '<button class="btn g sm" data-vok="' + v.id + '">تأكيد</button>' : '') +
@@ -949,7 +973,7 @@
 
   /* ---------------- messages / chat ---------------- */
   function timeShort(iso) {
-    try { return new Date(iso).toLocaleString("ar-EG", { hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; }
+    try { return new Date(iso).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Cairo" }); } catch (e) { return ""; }
   }
   async function initMessages() {
     var wrap = document.getElementById("msgWrap");
@@ -1031,7 +1055,7 @@
             if (!slots.length) { bookRow.innerHTML = '<div style="color:var(--mut);font-size:13px">مفيش مواعيد فاضية قريب. اكتب للبائع يقترح ميعاد.</div>'; return; }
             bookRow.innerHTML = '<div style="width:100%;font-size:13px;color:var(--mut);margin-bottom:6px">اختار ميعاد المعاينة:</div>' +
               slots.map(function (t) {
-                return '<button type="button" class="chip" data-slot="' + t.toISOString() + '">' + t.toLocaleString("ar-EG", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + '</button>';
+                return '<button type="button" class="chip" data-slot="' + t.toISOString() + '">' + arDT(t) + '</button>';
               }).join("");
             bookRow.querySelectorAll("[data-slot]").forEach(function (b) {
               b.addEventListener("click", async function () {
@@ -1228,7 +1252,7 @@
     var searchHtml = '<div class="card" style="margin-bottom:18px"><h3 style="margin-bottom:10px">عمليات بحث محفوظة (' + searches.length + ')</h3>' +
       (searches.length ? searches.map(function (q) {
         return '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:9px 0">' +
-          '<div style="font-size:14px">' + esc(searchSummary(q)) + '<div style="font-size:12px;color:var(--mut)">' + new Date(q.created_at).toLocaleDateString("ar-EG") + '</div></div>' +
+          '<div style="font-size:14px">' + esc(searchSummary(q)) + '<div style="font-size:12px;color:var(--mut)">' + arD(q.created_at) + '</div></div>' +
           '<button class="btn o sm" data-dels="' + q.id + '">مسح</button></div>';
       }).join("") : '<p style="color:var(--mut)">مفيش بحث محفوظ. من صفحة الوحدات اختار الفلتر اللي يناسبك ودوس «احفظ البحث ده».</p>') +
       '<a class="btn o sm" href="properties.html" style="margin-top:10px">اتفرج على الوحدات</a></div>';

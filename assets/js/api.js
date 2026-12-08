@@ -523,6 +523,27 @@
   window.API.setViewingStatus = async function (id, st) {
     return await rest("rpc/set_viewing_status", { method: "POST", body: { p_id: id, p_status: st } });
   };
+  window.API.myBuyerDeals = async function () {
+    var s = await window.API.Auth.current();
+    if (!s) return [];
+    return await rest("deals?select=id,invoice_no,listing_id,listing_title,seller_id,sale_price,commission_amount,status,created_at&buyer_id=eq." + encodeURIComponent(s.user.id) + "&order=created_at.desc");
+  };
+  window.API.myReviews = async function () {
+    var s = await window.API.Auth.current();
+    if (!s) return [];
+    return await rest("seller_reviews?select=id,deal_id,rating,comment,created_at&buyer_id=eq." + encodeURIComponent(s.user.id));
+  };
+  window.API.rateSeller = async function (b) {
+    return await rest("seller_reviews", { method: "POST", body: b, headers: { Prefer: "return=representation" } });
+  };
+  window.API.sellerRating = async function (sellerId) {
+    var rows = await rest("rpc/seller_rating", { method: "POST", body: { p_seller: sellerId } });
+    var r = (rows && rows[0]) || { avg_rating: 0, reviews: 0 };
+    return { avg: Number(r.avg_rating) || 0, count: Number(r.reviews) || 0 };
+  };
+  window.API.sellerReviews = async function (sellerId, limit) {
+    return await rest("seller_reviews_public?select=rating,comment,created_at,buyer_name&seller_id=eq." + encodeURIComponent(sellerId) + "&order=created_at.desc&limit=" + (limit || 5));
+  };
   window.API.promotionPackages = async function () {
     return await rest("promotion_packages?select=*&order=sort.asc");
   };
