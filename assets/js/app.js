@@ -612,6 +612,11 @@
     try { rate = await API.getCommissionRate(); } catch (e) {}
     var items = [], deals = [];
     try { items = await API.mine(); } catch (e) { box.innerHTML = '<div class="empty">تعذر تحميل إعلاناتك: ' + esc(e.message) + '</div>'; return; }
+    if (items.length) {
+      box.innerHTML = '<h3 style="margin:6px 0 12px;color:var(--navy)">إعلاناتي (' + items.length + ')</h3>' +
+        '<div class="grid g3">' + items.map(function (p) { return cardHtml(p); }).join("") + '</div>' +
+        '<div style="color:var(--mut);font-size:13px;margin:14px 0">بنحمّل الملخصات والصفقات…</div>';
+    }
     try { deals = await API.myDeals(); } catch (e) { console.warn(e.message); }
     var views = {};
     try { views = await API.viewCounts(items.map(function (p) { return p.id; }).filter(function (i) { return /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(i); })); } catch (e) {}
