@@ -4,6 +4,22 @@
   var API = window.API || {};
 
   function money(n) { return new Intl.NumberFormat("en-US").format(Math.round(Number(n) || 0)); }
+  function toast(msg, kind) {
+    var el = document.getElementById("siteToast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "siteToast";
+      el.className = "sitettoast";
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      document.body.appendChild(el);
+    }
+    el.textContent = String(msg || "");
+    el.className = "sitettoast show" + (kind === "err" ? " err" : "");
+    clearTimeout(el._hide);
+    el._hide = setTimeout(function () { el.className = "sitettoast"; }, 4200);
+  }
+  window.toast = toast;
   function agoText(iso) {
     if (!iso) return "";
     var d = new Date(iso), diff = Date.now() - d.getTime();
@@ -22,24 +38,12 @@
     var unit = p.price_unit ? " / " + p.price_unit : "";
     return money(p.price) + " ج.م" + unit;
   }
-  function waLink(text) {
-    if (!S.whatsapp) return "#contact";
-    return "https://wa.me/" + S.whatsapp + "?text=" + encodeURIComponent(text || "السلام عليكم، عايز أستفسر عن وحدة عقارية.");
-  }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  function waMsg(p) {
-    return "السلام عليكم، مهتم بالوحدة: " + p.title + " (" + p.area + " - " + priceText(p) + "). ممكن تفاصيل أكتر؟";
-  }
   function wireSite() {
-    document.querySelectorAll("[data-wa]").forEach(function (el) {
-      el.setAttribute("href", waLink(el.getAttribute("data-wa-text") || undefined));
-      el.setAttribute("target", "_blank");
-      el.setAttribute("rel", "noopener");
-    });
     var map = { phone: "phone", email: "email", address: "address", hours: "hours", license: "license", brand: "brand", brandEn: "brandEn" };
     Object.keys(map).forEach(function (k) {
       document.querySelectorAll("[data-site=" + k + "]").forEach(function (el) {
@@ -186,7 +190,7 @@
     e.stopPropagation();
     var id = b.getAttribute("data-cmp");
     var r = cmpToggle(id);
-    if (r.full) { alert("المقارنة بتاخد 3 وحدات بس. امسح وحدة الأول."); return; }
+    if (r.full) { toast("المقارنة بتاخد 3 وحدات بس. امسح وحدة الأول."); return; }
     b.classList.toggle("on", r.on);
     if (b.hasAttribute("data-cmp-label")) b.textContent = r.on ? "✓ في المقارنة" : "⇄ ضيف للمقارنة";
     cmpBar();
@@ -484,7 +488,7 @@
       try {
         var cv = await API.startConversation(p.id, p.user_id);
         window.location.href = "messages.html?c=" + encodeURIComponent(cv.id);
-      } catch (e) { alert("تعذر فتح المحادثة: " + e.message); chatBtn.disabled = false; chatBtn.textContent = "شات مع صاحب الإعلان"; }
+      } catch (e) { toast("تعذر فتح المحادثة: " + e.message); chatBtn.disabled = false; chatBtn.textContent = "شات مع صاحب الإعلان"; }
     });
     var sim = [];
     if (API.enabled) {
@@ -674,7 +678,7 @@
       b.addEventListener("click", async function () {
         b.disabled = true;
         try { await API.updateDeal(b.getAttribute("data-pay"), { status: "paid" }); initMine(); }
-        catch (e) { alert("تعذر التحديث: " + e.message); b.disabled = false; }
+        catch (e) { toast("تعذر التحديث: " + e.message); b.disabled = false; }
       });
     });
     box.querySelectorAll("[data-acc]").forEach(function (b) {
@@ -690,14 +694,14 @@
           var d = await API.acceptOffer(b.getAttribute("data-acc"));
           if (d && d.id) window.location.href = "invoice.html?id=" + encodeURIComponent(d.id);
           else initMine();
-        } catch (e) { alert("تعذر قبول العرض: " + e.message); b.disabled = false; b.textContent = "اقبل العرض"; }
+        } catch (e) { toast("تعذر قبول العرض: " + e.message); b.disabled = false; b.textContent = "اقبل العرض"; }
       });
     });
     box.querySelectorAll("[data-rej]").forEach(function (b) {
       b.addEventListener("click", async function () {
         b.disabled = true;
         try { await API.rejectOffer(b.getAttribute("data-rej")); initMine(); }
-        catch (e) { alert("تعذر الرفض: " + e.message); b.disabled = false; }
+        catch (e) { toast("تعذر الرفض: " + e.message); b.disabled = false; }
       });
     });
     box.querySelectorAll("[data-renew]").forEach(function (b) {
@@ -705,7 +709,7 @@
         e.preventDefault();
         b.textContent = "بنجدد…";
         try { await API.renewListing(b.getAttribute("data-renew")); initMine(); }
-        catch (err) { alert("تعذر التجديد: " + err.message); }
+        catch (err) { toast("تعذر التجديد: " + err.message); }
       });
     });
     box.querySelectorAll("[data-del]").forEach(function (b) {
@@ -717,7 +721,7 @@
         }
         b.disabled = true; b.textContent = "بنحذف…";
         try { await API.remove(b.getAttribute("data-del")); initMine(); }
-        catch (e) { alert("تعذر الحذف: " + e.message); b.disabled = false; b.textContent = "حذف"; }
+        catch (e) { toast("تعذر الحذف: " + e.message); b.disabled = false; b.textContent = "حذف"; }
       });
     });
     box.querySelectorAll("[data-edit]").forEach(function (b) {
@@ -734,10 +738,10 @@
             '<button class="btn p sm" style="width:100%" data-saveprice="' + esc(id) + '">حفظ السعر</button></div>';
         holder.querySelector("[data-saveprice]").addEventListener("click", async function () {
           var v = Number(holder.querySelector(".newPrice").value);
-          if (!v || v <= 0) { alert("اكتب سعر صحيح."); return; }
+          if (!v || v <= 0) { toast("اكتب سعر صحيح."); return; }
           this.disabled = true; this.textContent = "بنحفظ…";
           try { await API.updateListing(id, { price: v }); initMine(); }
-          catch (e) { alert("تعذر الحفظ: " + e.message); this.disabled = false; this.textContent = "حفظ السعر"; }
+          catch (e) { toast("تعذر الحفظ: " + e.message); this.disabled = false; this.textContent = "حفظ السعر"; }
         });
       });
     });
@@ -759,7 +763,7 @@
         holder.querySelector("[data-save]").addEventListener("click", async function () {
           var price = Number(holder.querySelector(".salePrice").value);
           var r = Number(holder.querySelector(".saleRate").value);
-          if (!price || price <= 0) { alert("اكتب سعر البيع."); return; }
+          if (!price || price <= 0) { toast("اكتب سعر البيع."); return; }
           this.disabled = true; this.textContent = "بنحفظ…";
           try {
             await API.createDeal({
@@ -769,7 +773,7 @@
               buyer_phone: holder.querySelector(".salePhone").value.trim(), status: "unpaid"
             });
             initMine();
-          } catch (e) { alert("تعذر تسجيل الصفقة: " + e.message); this.disabled = false; this.textContent = "سجّل الصفقة"; }
+          } catch (e) { toast("تعذر تسجيل الصفقة: " + e.message); this.disabled = false; this.textContent = "سجّل الصفقة"; }
         });
       });
     });
@@ -899,7 +903,7 @@
           warn.textContent = "التواصل بيتم جوه الموقع لحد ما الصفقة تتسجل، فمينفعش تبعت أرقام تليفون أو إيميلات أو لينكات.";
           input.value = text;
         } else {
-          alert("تعذر الإرسال: " + err.message);
+          toast("تعذر الإرسال: " + err.message);
           input.value = text;
         }
       }
@@ -1010,7 +1014,8 @@
     var links = '<tr><td></td>' + items.map(function (p) {
       return '<td><a class="btn o sm" href="property.html?id=' + encodeURIComponent(p.id) + '">شوف الإعلان</a> <button class="btn o sm" type="button" data-rm="' + esc(p.id) + '">شيل</button></td>';
     }).join("") + '</tr>';
-    box.innerHTML = '<div style="overflow-x:auto"><table class="tbl" style="min-width:' + (120 + items.length * 180) + 'px"><tbody>' + head + body + links + '</tbody></table></div>';
+    box.innerHTML = '<div style="overflow-x:auto"><table class="tbl" style="min-width:' + (120 + items.length * 180) + 'px"><tbody>' + head + body + links + '</tbody></table></div>' +
+      '<p class="mob-hint">اسحب الجدول جنب ← عشان تشوف باقي الوحدات</p>';
     box.querySelectorAll("[data-rm]").forEach(function (b) {
       b.addEventListener("click", function () {
         var a = cmpAll().filter(function (x) { return x !== b.getAttribute("data-rm"); });

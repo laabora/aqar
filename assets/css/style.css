@@ -227,3 +227,9 @@ footer .bottom{border-top:1px solid #1b344b;margin-top:24px;padding-top:16px;fon
 .cmpbtn{position:absolute;top:10px;inset-inline-end:56px;z-index:4;width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.94);color:#0d2b47;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 10px rgba(13,43,71,.18);padding:0}
 .cmpbtn.on{background:#0d2b47;color:#fff}
 .cmpbar{position:fixed;bottom:14px;inset-inline-start:14px;z-index:60;display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 12px;box-shadow:0 8px 26px rgba(13,43,71,.18);font-size:13.5px}
+
+.sitettoast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(12px);background:var(--navy,#123a35);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;line-height:1.6;max-width:min(92vw,420px);box-shadow:0 10px 28px rgba(0,0,0,.22);opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;z-index:9999;text-align:center}
+.sitettoast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.sitettoast.err{background:#8a1c1c}
+.mob-hint{display:none;margin-top:10px;font-size:13px;color:var(--mut,#6b7280)}
+@media(max-width:640px){.mob-hint{display:block}}
