@@ -238,9 +238,10 @@
   document.addEventListener("DOMContentLoaded", function () {
     initNav();
     wireWhatsApp();
-    var page = document.body.getAttribute("data-page");
-    if (page === "home") initHome();
-    if (page === "listings") initListings();
-    if (page === "detail") { initDetail(); wireWhatsApp(); }
+    var page = document.body.getAttribute("data-page") || "";
+    var isDetail = !!document.getElementById("detailRoot");
+    if (page === "home" || page === "index.html") initHome();
+    if (page === "detail" || (page === "properties.html" && isDetail)) initDetail();
+    else if (page === "listings" || page === "properties.html") initListings();
   });
 })();
