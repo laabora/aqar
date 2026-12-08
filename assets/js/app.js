@@ -609,17 +609,21 @@
     var me = document.getElementById("meEmail");
     if (me) me.textContent = s.user.email || "";
     var rate = 1;
-    try { rate = await API.getCommissionRate(); } catch (e) {}
-    var items = [], deals = [];
+    var items = [], deals = [], views = {}, offs = [], vws = [];
     try { items = await API.mine(); } catch (e) { box.innerHTML = '<div class="empty">تعذر تحميل إعلاناتك: ' + esc(e.message) + '</div>'; return; }
     if (items.length) {
       box.innerHTML = '<h3 style="margin:6px 0 12px;color:var(--navy)">إعلاناتي (' + items.length + ')</h3>' +
         '<div class="grid g3">' + items.map(function (p) { return cardHtml(p); }).join("") + '</div>' +
         '<div style="color:var(--mut);font-size:13px;margin:14px 0">بنحمّل الملخصات والصفقات…</div>';
     }
-    try { deals = await API.myDeals(); } catch (e) { console.warn(e.message); }
-    var views = {};
-    try { views = await API.viewCounts(items.map(function (p) { return p.id; }).filter(function (i) { return /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(i); })); } catch (e) {}
+    var vIds = items.map(function (p) { return p.id; }).filter(function (i) { return /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(i); });
+    await Promise.all([
+      API.getCommissionRate().then(function (r) { rate = r; }).catch(function () {}),
+      API.myDeals().then(function (d) { deals = d || []; }).catch(function (e) { console.warn(e.message); }),
+      API.viewCounts(vIds).then(function (v) { views = v || {}; }).catch(function () {}),
+      API.myOffersAsSeller().then(function (o) { offs = o || []; }).catch(function (e) { console.warn(e.message); }),
+      API.myViewings().then(function (v) { vws = v || []; }).catch(function (e) { console.warn(e.message); })
+    ]);
 
     var totalSales = deals.reduce(function (a, d) { return a + Number(d.sale_price || 0); }, 0);
     var totalComm = deals.reduce(function (a, d) { return a + Number(d.commission_amount || 0); }, 0);
@@ -673,7 +677,6 @@
     }
     var offersHtml = "";
     try {
-      var offs = await API.myOffersAsSeller();
       var pend = offs.filter(function (o) { return o.status === "pending"; });
       if (pend.length) {
         offersHtml = '<div class="card" style="margin-bottom:22px"><h3 style="margin-bottom:10px">عروض أسعار وصلتك (' + pend.length + ')</h3>' +
@@ -690,7 +693,6 @@
     } catch (e) { console.warn(e.message); }
     var viewingsHtml = "";
     try {
-      var vws = await API.myViewings();
       var mineV = (vws || []).filter(function (v) { return v.seller_id === s.user.id && (v.status === "requested" || v.status === "confirmed"); });
       if (mineV.length) {
         viewingsHtml = '<div class="card" style="margin-bottom:22px"><h3 style="margin-bottom:10px">طلبات معاينة (' + mineV.length + ')</h3>' +
@@ -1033,9 +1035,17 @@
               }).join("");
             bookRow.querySelectorAll("[data-slot]").forEach(function (b) {
               b.addEventListener("click", async function () {
+                var label = b.textContent;
                 b.disabled = true; b.textContent = "بنحجز…";
-                try { await API.bookViewing(conv.listing_id, b.getAttribute("data-slot")); toast("تم حجز المعاينة، والبائع هيتأكد في الشات"); await load(); bookRow.innerHTML = ""; }
-                catch (e) { b.disabled = false; toast("تعذر الحجز: " + (String(e.message).indexOf("already") > -1 ? "الموعد ده اتحجز" : e.message)); }
+                try {
+                  await API.bookViewing(conv.listing_id, b.getAttribute("data-slot"));
+                  bookRow.innerHTML = '<div style="width:100%;font-size:13px;color:#1f7a4d;font-weight:700">تم إرسال طلب المعاينة، والبائع هيتأكد ويوصلك الرد هنا في الشات.</div>';
+                  toast("تم حجز المعاينة، والبائع هيتأكد في الشات");
+                  await load();
+                } catch (e) {
+                  b.disabled = false; b.textContent = label;
+                  toast("تعذر الحجز: " + (String(e.message).indexOf("already") > -1 ? "الموعد ده اتحجز" : e.message));
+                }
               });
             });
           });
