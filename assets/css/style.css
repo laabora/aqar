@@ -195,3 +195,7 @@ footer .bottom{border-top:1px solid #1b344b;margin-top:24px;padding-top:16px;fon
 .chatForm{display:flex;gap:8px;margin-top:10px}
 .chatForm input{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:inherit;font-size:14.5px}
 .msgs{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+
+.quickRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{background:#eef2f6;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13.5px;font-family:inherit;color:var(--navy);cursor:pointer}
+.chip:active{background:#dde5ee}

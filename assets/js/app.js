@@ -644,6 +644,10 @@
       '<span style="font-size:13px;color:var(--mut)">' + esc((conv.listing && conv.listing.area) || "") + '</span></div>' +
       banner +
       '<div class="chatBody" id="chatBody"><div class="empty">بنحمّل الرسايل…</div></div>' +
+      '<div class="quickRow" id="quickRow">' +
+        ['السعر النهائي كام؟','ممكن معاينة إمتى؟','الوحدة لسه متاحة؟','فيها تفاوض؟'].map(function (t) {
+          return '<button type="button" class="chip" data-quick="' + esc(t) + '">' + esc(t) + '</button>';
+        }).join("") + '</div>' +
       '<form id="chatForm" class="chatForm"><input id="chatInput" maxlength="2000" placeholder="اكتب رسالتك…" autocomplete="off"><button class="btn p" type="submit">إرسال</button></form>';
     var body = document.getElementById("chatBody");
     var lastCount = -1;
@@ -662,6 +666,13 @@
       } catch (e) { if (lastCount < 0) body.innerHTML = '<div class="empty">تعذر تحميل الرسايل: ' + esc(e.message) + '</div>'; }
     }
     await load();
+    document.querySelectorAll("[data-quick]").forEach(function (c) {
+      c.addEventListener("click", function () {
+        var inp = document.getElementById("chatInput");
+        inp.value = c.getAttribute("data-quick");
+        inp.focus();
+      });
+    });
     document.getElementById("chatForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       var input = document.getElementById("chatInput");
