@@ -523,9 +523,11 @@
               : '<div class="note" style="margin:0;font-size:13px">الإعلان انتهت مدته ومش ظاهر للزوار. <a href="#" data-renew="' + esc(p.id) + '" style="color:var(--navy);font-weight:700">جدّده ٣٠ يوم</a></div>')
           : '';
         return '<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:6px;flex-wrap:wrap">' + stBadge + '</div>' + cardHtml(p) + rej +
-          expiry + '<div style="display:flex;gap:6px"><button class="btn g sm" style="flex:1" data-sold="' + esc(p.id) + '" data-title="' + esc(p.title) + '" data-price="' + esc(p.price) + '">تم البيع</button>' +
+          expiry + '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn g sm" style="flex:1" data-sold="' + esc(p.id) + '" data-title="' + esc(p.title) + '" data-price="' + esc(p.price) + '">تم البيع</button>' +
+          '<button class="btn o sm" data-edit="' + esc(p.id) + '">تعديل السعر</button>' +
           '<button class="btn o sm" data-del="' + esc(p.id) + '">حذف</button></div>' +
-          '<div class="saleForm" id="sf-' + esc(p.id) + '" style="display:none"></div></div>';
+          '<div class="saleForm" id="sf-' + esc(p.id) + '" style="display:none"></div>' +
+          '<div class="editForm" id="ef-' + esc(p.id) + '" style="display:none"></div></div>';
       }).join("") + '</div>';
     }
     var offersHtml = "";
@@ -587,10 +589,35 @@
     });
     box.querySelectorAll("[data-del]").forEach(function (b) {
       b.addEventListener("click", async function () {
-        if (!confirm("متأكد إنك عايز تحذف الإعلان؟ الخطوة دي مش بترجع.")) return;
+        if (b.getAttribute("data-armed") !== "1") {
+          b.setAttribute("data-armed", "1");
+          b.textContent = "متأكد؟ اضغط تاني";
+          return;
+        }
         b.disabled = true; b.textContent = "بنحذف…";
         try { await API.remove(b.getAttribute("data-del")); initMine(); }
         catch (e) { alert("تعذر الحذف: " + e.message); b.disabled = false; b.textContent = "حذف"; }
+      });
+    });
+    box.querySelectorAll("[data-edit]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var id = b.getAttribute("data-edit");
+        var holder = document.getElementById("ef-" + id);
+        if (!holder) return;
+        if (holder.style.display === "block") { holder.style.display = "none"; return; }
+        var cur = byId[id] ? byId[id].price : "";
+        holder.style.display = "block";
+        holder.innerHTML =
+          '<div class="card" style="padding:14px">' +
+            '<div class="field" style="margin-bottom:10px"><label>سعر الوحدة (ج.م)</label><input class="newPrice" type="number" min="1" inputmode="numeric" value="' + esc(cur) + '"></div>' +
+            '<button class="btn p sm" style="width:100%" data-saveprice="' + esc(id) + '">حفظ السعر</button></div>';
+        holder.querySelector("[data-saveprice]").addEventListener("click", async function () {
+          var v = Number(holder.querySelector(".newPrice").value);
+          if (!v || v <= 0) { alert("اكتب سعر صحيح."); return; }
+          this.disabled = true; this.textContent = "بنحفظ…";
+          try { await API.updateListing(id, { price: v }); initMine(); }
+          catch (e) { alert("تعذر الحفظ: " + e.message); this.disabled = false; this.textContent = "حفظ السعر"; }
+        });
       });
     });
     box.querySelectorAll("[data-sold]").forEach(function (b) {
