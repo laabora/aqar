@@ -49,7 +49,7 @@
     "على أي طلب معاينة أو استفسار.": "on any viewing request or enquiry.",
     "عن الشركة | الواحة للعقارات": "About us | Al Waha Real Estate",
     "فريق إدارة أملاك": "Property management team", "فريق بيع وإيجار": "Sales and rentals team",
-    "متابعة ورقية وقانونية": "Paperwork and legal follow-up", "متوسط الرد": "Average reply",
+    "متابعة ورقية وقانونية": "Paperwork and legal follow-up", "متوسط الرد": "Average reply", "المعاينة": "Viewing",
     "مجانية ومن غير أي التزام.": "free and with no obligation.",
     "مراجعة العقود والرخص والمستندات قبل التوقيع، ومتابعة التوثيق والمرافق بعد البيع.": "Reviewing contracts, licences and documents before signing, and following registration and utilities after the sale.",
     "مسؤول عن ترشيح الوحدات والمعاينات والتفاوض، وكل عميل ليه مسؤول واحد بيتابعه من الأول للآخر.": "Responsible for shortlisting, viewings and negotiation; every client has one person who follows them throughout.",
