@@ -150,3 +150,17 @@ footer .brand small{color:#93a5b4}
 footer .bottom{border-top:1px solid #1b344b;margin-top:24px;padding-top:16px;font-size:12.5px;color:#8fa1b0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .float{position:fixed;bottom:16px;left:16px;background:#25d366;color:#fff;border-radius:30px;padding:12px 20px;font-weight:800;box-shadow:0 6px 18px #0003;z-index:50;display:flex;align-items:center;gap:8px;font-size:14.5px}
 @media(max-width:600px){.float{padding:12px 16px;font-size:13.5px}}
+
+/* ---------- forms / auth / my listings ---------- */
+.form-grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:700px){.form-grid{grid-template-columns:1fr 1fr}.form-grid .full{grid-column:1/-1}}
+.field textarea{width:100%;padding:11px 12px;border:1px solid #d9d5cd;border-radius:10px;font-family:inherit;font-size:15px;background:#fdfcfa;color:var(--ink);resize:vertical}
+.field input[type=file]{padding:9px;background:#fdfcfa;border:1px dashed #cfcabf;border-radius:10px;width:100%}
+.previews{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.previews .thumb{aspect-ratio:1;border-radius:10px;overflow:hidden;background:#eee;border:1px solid #e6e2da}
+.previews img{width:100%;height:100%;object-fit:cover}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tab{flex:1;text-align:center;padding:11px;border-radius:11px;border:1px solid #ddd8cf;background:#fff;cursor:pointer;font-weight:700;color:#33414e;font-size:15px}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.mine-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+#authSlot a{padding:9px 14px}

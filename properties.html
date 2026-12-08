@@ -21,6 +21,7 @@
   </a>
   <nav><a href="index.html">الرئيسية</a><a href="properties.html" class="on">الوحدات</a><a href="services.html">خدماتنا</a><a href="about.html">عن الشركة</a><a href="articles/index.html">مقالات</a><a href="contact.html">تواصل</a></nav>
   <div class="hact">
+    <span id="authSlot" style="display:flex;gap:8px"></span>
     <a class="btn w sm" data-wa href="#" data-wa-text="السلام عليكم، عايز أستفسر عن وحدة عقارية.">واتساب</a>
     <button class="burger" aria-label="القائمة" aria-expanded="false">☰</button>
   </div>
@@ -41,7 +42,11 @@
       </div>
       <div class="row">
         <div class="field"><label for="fType">نوع الوحدة</label><select id="fType"></select></div>
-        <div class="field"><label for="fArea">المنطقة</label><select id="fArea"></select></div>
+        <div class="field"><label for="fArea">ابحث بالمنطقة</label>
+          <form id="areaSearch" style="display:flex;gap:6px">
+            <input id="fArea" type="text" placeholder="اكتب اسم المنطقة…">
+            <button class="btn p sm" type="submit">بحث</button>
+          </form></div>
         <div class="field"><label for="fBudget">الميزانية (للبيع)</label>
           <select id="fBudget">
             <option value="">أي سعر</option>
@@ -59,6 +64,7 @@
           <select id="fSort"><option value="new">الأحدث</option><option value="price-asc">الأقل سعرًا</option><option value="price-desc">الأعلى سعرًا</option><option value="size">الأكبر مساحة</option></select></div>
       </div>
     </div>
+    <div class="note" id="demoNote" style="display:none">قاعدة البيانات لسه مش متوصلة، فالمعروض بيانات تجريبية. أول ما تتوصل، الإعلانات الحقيقية هي اللي تظهر.</div>
     <div class="grid g3" id="listings"></div>
     <div class="empty" id="empty" style="display:none">
       <h3 style="color:var(--navy);margin-bottom:6px">مفيش وحدات مطابقة للفلتر ده</h3>
@@ -91,6 +97,8 @@
   <div class="bottom"><span>© <span id="year">2026</span> <span data-site="brand">الواحة للعقارات</span> - جميع الحقوق محفوظة</span><span>الموقع للعرض التجريبي · الصور توضيحية</span></div>
 </div></footer>
 <a class="float" data-wa href="#" data-wa-text="السلام عليكم، عايز أستفسر عن وحدة عقارية.">واتساب</a>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
 <script src="assets/js/data.js"></script>
 <script src="assets/js/app.js"></script>
 </body>

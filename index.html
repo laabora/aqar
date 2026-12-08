@@ -21,6 +21,7 @@
   </a>
   <nav><a href="index.html" class="on">الرئيسية</a><a href="properties.html">الوحدات</a><a href="services.html">خدماتنا</a><a href="about.html">عن الشركة</a><a href="articles/index.html">مقالات</a><a href="contact.html">تواصل</a></nav>
   <div class="hact">
+    <span id="authSlot" style="display:flex;gap:8px"></span>
     <a class="btn w sm" data-wa href="#" data-wa-text="السلام عليكم، عايز أستفسر عن وحدة عقارية.">واتساب</a>
     <button class="burger" aria-label="القائمة" aria-expanded="false">☰</button>
   </div>
@@ -43,7 +44,7 @@
         <div class="field"><label for="qType">نوع الوحدة</label>
           <select id="qType" name="type"><option value="">كل الأنواع</option><option>شقة</option><option>فيلا</option><option>تاون هاوس</option><option>مكتب</option><option>محل</option><option>شاليه</option><option>أرض</option></select></div>
         <div class="field"><label for="qArea">المنطقة</label>
-          <select id="qArea" name="area"><option value="">كل المناطق</option><option>التجمع الخامس</option><option>القاهرة الجديدة</option><option>الشيخ زايد</option><option>6 أكتوبر</option><option>المعادي</option><option>مدينة نصر</option><option>الدقي</option><option>مدينتي</option><option>العلمين الجديدة</option><option>سموحة</option></select></div>
+          <input id="qArea" name="area" type="text" placeholder="اكتب اسم المنطقة…"></div>
         <div class="field"><button class="btn g" type="submit" style="width:100%">ابحث عن وحدة</button></div>
       </div>
     </form>
@@ -161,6 +162,8 @@
   <div class="bottom"><span>© <span id="year">2026</span> <span data-site="brand">الواحة للعقارات</span> - جميع الحقوق محفوظة</span><span>الموقع للعرض التجريبي · الصور توضيحية</span></div>
 </div></footer>
 <a class="float" data-wa href="#" data-wa-text="السلام عليكم، عايز أستفسر عن وحدة عقارية.">واتساب</a>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
 <script src="assets/js/data.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
