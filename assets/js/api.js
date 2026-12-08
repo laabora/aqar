@@ -544,6 +544,15 @@
   window.API.sellerReviews = async function (sellerId, limit) {
     return await rest("seller_reviews_public?select=rating,comment,created_at,buyer_name&seller_id=eq." + encodeURIComponent(sellerId) + "&order=created_at.desc&limit=" + (limit || 5));
   };
+  window.API.wantedPosts = async function () {
+    return await rest("wanted_posts_public?select=*&status=eq.open&order=created_at.desc&limit=60");
+  };
+  window.API.createWanted = async function (b) {
+    return await rest("wanted_posts", { method: "POST", body: b, headers: { Prefer: "return=representation" } });
+  };
+  window.API.closeWanted = async function (id) {
+    return await rest("wanted_posts?id=eq." + encodeURIComponent(id), { method: "PATCH", body: { status: "closed" }, headers: { Prefer: "return=representation" } });
+  };
   window.API.promotionPackages = async function () {
     return await rest("promotion_packages?select=*&order=sort.asc");
   };

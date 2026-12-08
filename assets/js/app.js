@@ -1274,6 +1274,96 @@
     API.markNotificationsRead();
   }
 
+  async function initWanted() {
+    var list = document.getElementById("wantedList");
+    var formBox = document.getElementById("wantedFormBox");
+    if (!list) return;
+    var s = await API.Auth.current();
+    var me = s ? s.user.id : null;
+
+    function wantedCard(w) {
+      var budget = w.budget_max
+        ? (w.budget_min ? money(w.budget_min) + " – " + money(w.budget_max) : "حتى " + money(w.budget_max)) + " ج.م"
+        : "ميزانية مفتوحة";
+      var beds = w.beds ? arNum(w.beds) + " غرف" : "";
+      var bits = [w.type, w.area, w.city].filter(Boolean).join(" · ");
+      return '<div class="card" style="display:flex;flex-direction:column;gap:6px">' +
+        '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="color:var(--navy)">مطلوب ' + esc(w.purpose === "إيجار" ? "للإيجار" : "للبيع") + '</b>' +
+        '<span class="bdg gold">' + esc(w.purpose) + '</span></div>' +
+        '<div style="font-size:16px;font-weight:700">' + esc(bits) + '</div>' +
+        (beds ? '<div style="font-size:14px;color:var(--mut)">' + esc(beds) + '</div>' : '') +
+        '<div style="font-size:15px">الميزانية: <b>' + esc(budget) + '</b></div>' +
+        (w.notes ? '<div style="font-size:13.5px;color:var(--mut)">' + esc(w.notes) + '</div>' : '') +
+        '<div style="font-size:12.5px;color:var(--mut);margin-top:auto">' + esc(w.poster_name || "باحث") + ' · ' + arD(w.created_at) + '</div>' +
+        (me && w.user_id === me ? '<button class="btn o sm" data-close="' + esc(w.id) + '">إغلاق الطلب</button>' : '') +
+      '</div>';
+    }
+
+    async function load() {
+      var rows = [];
+      try { rows = await API.wantedPosts(); }
+      catch (e) { list.innerHTML = '<div class="empty">تعذر تحميل الطلبات: ' + esc(e.message) + '</div>'; return; }
+      if (!rows.length) { list.innerHTML = '<div class="empty">مفيش طلبات منشورة لسه. اكتب أول طلب.</div>'; return; }
+      list.innerHTML = '<div class="grid g3">' + rows.map(wantedCard).join("") + '</div>';
+      list.querySelectorAll("[data-close]").forEach(function (b) {
+        b.addEventListener("click", async function () {
+          b.disabled = true;
+          try { await API.closeWanted(b.getAttribute("data-close")); toast("تم إغلاق الطلب."); await load(); }
+          catch (e) { b.disabled = false; toast("تعذر الإغلاق: " + e.message); }
+        });
+      });
+    }
+
+    if (formBox) {
+      if (!s) {
+        formBox.innerHTML = '<div class="card" style="padding:16px"><div style="font-size:14px;color:var(--mut)">سجل دخول عشان تنشر طلبك وتتابعه.</div><a class="btn p sm" style="margin-top:10px" href="login.html?next=wanted.html">دخول / تسجيل</a></div>';
+      } else {
+        formBox.innerHTML = '<div class="card" style="padding:16px">' +
+          '<h3 style="margin-bottom:10px">اكتب طلبك</h3>' +
+          '<div class="grid g2" style="gap:10px">' +
+            '<div class="field"><label>الغرض</label><select id="wPurpose"><option value="بيع">شراء</option><option value="إيجار">إيجار</option></select></div>' +
+            '<div class="field"><label>نوع الوحدة</label><select id="wType"><option>شقة</option><option>فيلا</option><option>تاون هاوس</option><option>أرض</option><option>محل</option><option>مكتب</option></select></div>' +
+            '<div class="field"><label>المنطقة</label><input id="wArea" placeholder="مثال: التجمع الخامس"></div>' +
+            '<div class="field"><label>المدينة</label><input id="wCity" value="القاهرة"></div>' +
+            '<div class="field"><label>أقل ميزانية (ج.م)</label><input id="wMin" type="number" min="0" inputmode="numeric"></div>' +
+            '<div class="field"><label>أعلى ميزانية (ج.م)</label><input id="wMax" type="number" min="0" inputmode="numeric"></div>' +
+            '<div class="field"><label>عدد الغرف</label><input id="wBeds" type="number" min="0" max="20" inputmode="numeric"></div>' +
+          '</div>' +
+          '<div class="field"><label>تفاصيل إضافية (اختياري)</label><textarea id="wNotes" rows="3" maxlength="400" placeholder="مثال: تشطيب سوبر لوكس، دور متوسط، تسليم فوري"></textarea></div>' +
+          '<button class="btn p sm" id="wSend" style="width:100%;margin-top:8px">انشر الطلب</button>' +
+          '<div id="wMsg" style="font-size:13px;margin-top:8px"></div>' +
+        '</div>';
+        document.getElementById("wSend").addEventListener("click", async function () {
+          var msg = document.getElementById("wMsg");
+          var body = {
+            purpose: document.getElementById("wPurpose").value,
+            type: document.getElementById("wType").value,
+            area: document.getElementById("wArea").value.trim(),
+            city: document.getElementById("wCity").value.trim() || "القاهرة",
+            budget_min: Number(document.getElementById("wMin").value) || null,
+            budget_max: Number(document.getElementById("wMax").value) || null,
+            beds: document.getElementById("wBeds").value === "" ? null : Number(document.getElementById("wBeds").value),
+            notes: document.getElementById("wNotes").value.trim() || null
+          };
+          if (!body.area) { msg.textContent = "اكتب المنطقة."; return; }
+          if (body.budget_min && body.budget_max && body.budget_min > body.budget_max) { msg.textContent = "أقل ميزانية أكبر من أعلاها."; return; }
+          this.disabled = true; msg.textContent = "بننشر…";
+          try {
+            await API.createWanted(body);
+            msg.textContent = "طلبك اتنشر.";
+            toast("طلبك اتنشر، وأصحاب الوحدات هيشوفوه");
+            document.getElementById("wNotes").value = "";
+            await load();
+          } catch (e) {
+            this.disabled = false;
+            msg.textContent = String(e.message).indexOf("contact_blocked") > -1 ? "شيل أي رقم أو لينك من الطلب." : ("تعذر النشر: " + e.message);
+          }
+        });
+      }
+    }
+    await load();
+  }
+
   document.addEventListener("DOMContentLoaded", async function () {
     initNav();
     wireSite();
@@ -1287,6 +1377,7 @@
       else if (page === "messages") await initMessages();
       else if (page === "favorites") await initFavorites();
       else if (page === "alerts") await initAlerts();
+      else if (page === "wanted.html") await initWanted();
       else if (page === "compare") await initCompare();
       else if (page === "detail" || (page === "properties.html" && isDetail)) await initDetail();
       else if (page === "listings" || page === "properties.html") await initListings();
