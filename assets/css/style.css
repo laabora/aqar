@@ -222,3 +222,8 @@ footer .bottom{border-top:1px solid #1b344b;margin-top:24px;padding-top:16px;fon
   .tabs{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
   .tabs .tab{flex:0 0 auto;white-space:nowrap}
 }
+
+/* compare */
+.cmpbtn{position:absolute;top:10px;inset-inline-end:56px;z-index:4;width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.94);color:#0d2b47;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 10px rgba(13,43,71,.18);padding:0}
+.cmpbtn.on{background:#0d2b47;color:#fff}
+.cmpbar{position:fixed;bottom:14px;inset-inline-start:14px;z-index:60;display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 12px;box-shadow:0 8px 26px rgba(13,43,71,.18);font-size:13.5px}

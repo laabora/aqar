@@ -147,6 +147,51 @@
     window.dispatchEvent(new CustomEvent("favchange", { detail: { id: id, on: on } }));
   }, true);
 
+  /* ---------------- compare ---------------- */
+  var CMP_KEY = "aqar_compare_v1";
+  function cmpAll() { try { return JSON.parse(localStorage.getItem(CMP_KEY) || "[]") || []; } catch (e) { return []; } }
+  function cmpWrite(a) { try { localStorage.setItem(CMP_KEY, JSON.stringify(a.slice(0, 3))); } catch (e) {} }
+  function cmpHas(id) { return cmpAll().indexOf(id) > -1; }
+  function cmpToggle(id) {
+    var a = cmpAll(), i = a.indexOf(id), full = false;
+    if (i > -1) a.splice(i, 1);
+    else { if (a.length >= 3) full = true; else a.push(id); }
+    if (!full) cmpWrite(a);
+    return { on: a.indexOf(id) > -1, list: a, full: full };
+  }
+  function cmpBtnHtml(id) {
+    var on = cmpHas(id);
+    return '<button class="cmpbtn' + (on ? " on" : "") + '" type="button" data-cmp="' + esc(id) + '" aria-label="أضف للمقارنة">⇄</button>';
+  }
+  function cmpBar() {
+    var a = cmpAll();
+    var bar = document.getElementById("cmpBar");
+    if (!a.length) { if (bar) bar.remove(); return; }
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "cmpBar";
+      bar.className = "cmpbar";
+      document.body.appendChild(bar);
+    }
+    bar.innerHTML = '<span>المقارنة: <b>' + a.length + '</b> من 3</span>' +
+      '<a class="btn p sm" href="compare.html">قارن</a>' +
+      '<button class="btn o sm" type="button" id="cmpClear">مسح</button>';
+    var clr = document.getElementById("cmpClear");
+    if (clr) clr.addEventListener("click", function () { cmpWrite([]); document.querySelectorAll("[data-cmp]").forEach(function (b) { b.classList.remove("on"); }); cmpBar(); });
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest("[data-cmp]") : null;
+    if (!b) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var id = b.getAttribute("data-cmp");
+    var r = cmpToggle(id);
+    if (r.full) { alert("المقارنة بتاخد 3 وحدات بس. امسح وحدة الأول."); return; }
+    b.classList.toggle("on", r.on);
+    if (b.hasAttribute("data-cmp-label")) b.textContent = r.on ? "✓ في المقارنة" : "⇄ ضيف للمقارنة";
+    cmpBar();
+  }, true);
+
   function cardHtml(p) {
     byId[p.id] = p;
     var href = "property.html?id=" + encodeURIComponent(p.id);
@@ -154,6 +199,7 @@
     if (drop) noteDrop(p.id);
     return '<article class="pcard">' +
       favBtnHtml(p.id) +
+      cmpBtnHtml(p.id) +
       '<a class="ph" href="' + href + '"><img src="' + esc(imgOf(p)) + '" alt="' + esc(p.title) + '" loading="lazy">' +
       '<div class="badges"><span class="bdg gold">' + esc(p.purpose) + '</span><span class="bdg">' + esc(p.type) + '</span>' + (p.verified ? '<span class="bdg" style="background:#1f7a4d">موثّق ✓</span>' : '') + (drop ? '<span class="bdg drop">نزل السعر</span>' : '') + '</div></a>' +
       '<div class="body"><div class="price">' + priceText(p) + '</div>' +
@@ -369,7 +415,10 @@
           '<button class="btn o sm" id="shareBtn" style="flex:1">شارك الوحدة</button>' +
           '<button class="btn o sm" id="copyBtn" style="flex:1">انسخ اللينك</button>' +
         '</div>' +
-        '<button class="btn o sm" type="button" data-fav-label="1" data-fav="' + esc(p.id) + '" style="width:100%;margin-top:8px">' + (favHas(p.id) ? "♥ في المفضلة" : "♡ أضف للمفضلة") + '</button>' +
+        '<div style="display:flex;gap:8px;margin-top:8px">' +
+          '<button class="btn o sm" type="button" data-fav-label="1" data-fav="' + esc(p.id) + '" style="flex:1">' + (favHas(p.id) ? "♥ في المفضلة" : "♡ أضف للمفضلة") + '</button>' +
+          '<button class="btn o sm" type="button" data-cmp-label="1" data-cmp="' + esc(p.id) + '" style="flex:1">' + (cmpHas(p.id) ? "✓ في المقارنة" : "⇄ ضيف للمقارنة") + '</button>' +
+        '</div>' +
         '<div class="hint">الكلام كله بينك وبين صاحب الوحدة بيمشي على الموقع. أرقام التواصل بتتفتح للطرفين بعد دفع عمولة الموقع (١٪) على الصفقة.</div></aside></div>' +
       '<section style="padding-top:34px"><div class="sec-head"><div><h2>وحدات تانية</h2><p class="sub">إعلانات قريبة من نفس المنطقة</p></div><a class="btn o sm" href="properties.html?area=' + encodeURIComponent(p.area) + '">كل وحدات ' + esc(p.area) + '</a></div><div class="grid g3" id="similar"></div></section>';
     var mainImg = document.getElementById("mainImg");
@@ -916,6 +965,62 @@
     });
   }
 
+  /* ---------------- compare page ---------------- */
+  async function initCompare() {
+    var box = document.getElementById("cmpBox");
+    if (!box) return;
+    var ids = cmpAll();
+    if (!ids.length) {
+      box.innerHTML = '<div class="empty">مفيش وحدات في المقارنة. من صفحة الوحدات دوس «⇄» على أي وحدة (لحد 3 وحدات).<br><a class="btn p" style="margin-top:12px" href="properties.html">اتفرج على الوحدات</a></div>';
+      return;
+    }
+    var items = [];
+    for (var i = 0; i < ids.length; i++) {
+      var id = ids[i], p = null;
+      if (/^[0-9a-f]{8}-[0-9a-f]{4}-/.test(id) && API.enabled) {
+        try { p = await API.getById(id); } catch (e) { p = null; }
+      }
+      if (!p) p = DEMO.filter(function (x) { return x.id === id; })[0] || null;
+      if (p) items.push(p);
+    }
+    if (!items.length) {
+      cmpWrite([]);
+      box.innerHTML = '<div class="empty">الوحدات اللي كنت بتقارنها مش متاحة دلوقتي.</div>';
+      return;
+    }
+    var rows = [
+      ["السعر", function (p) { return priceText(p); }],
+      ["المنطقة", function (p) { return esc(p.area) + (p.city ? " - " + esc(p.city) : ""); }],
+      ["المساحة", function (p) { return p.size ? p.size + " م²" : "—"; }],
+      ["الغرف", function (p) { return p.beds || "—"; }],
+      ["الحمامات", function (p) { return p.baths || "—"; }],
+      ["التشطيب", function (p) { return p.finishing ? esc(p.finishing) : "—"; }],
+      ["الطابق", function (p) { return p.floor ? esc(p.floor) : "—"; }],
+      ["الفرش", function (p) { return p.furnished ? "مفروشة" : "فاضية"; }],
+      ["التسليم", function (p) { return p.delivery ? esc(p.delivery) : "—"; }],
+      ["موثّق", function (p) { return p.verified ? "✓" : "—"; }],
+      ["النوع", function (p) { return esc(p.type) + " · " + esc(p.purpose); }]
+    ];
+    var head = '<tr><th style="min-width:90px"></th>' + items.map(function (p) {
+      return '<th style="min-width:170px;text-align:right"><a href="property.html?id=' + encodeURIComponent(p.id) + '"><img src="' + esc(imgOf(p)) + '" alt="" style="width:100%;height:96px;object-fit:cover;border-radius:10px;margin-bottom:6px"><span style="font-size:14px;color:var(--navy)">' + esc(p.title).slice(0, 60) + '</span></a></th>';
+    }).join("") + '</tr>';
+    var body = rows.map(function (r) {
+      return '<tr><td style="font-weight:700;color:var(--mut);font-size:13px">' + r[0] + '</td>' + items.map(function (p) { return '<td>' + r[1](p) + '</td>'; }).join("") + '</tr>';
+    }).join("");
+    var links = '<tr><td></td>' + items.map(function (p) {
+      return '<td><a class="btn o sm" href="property.html?id=' + encodeURIComponent(p.id) + '">شوف الإعلان</a> <button class="btn o sm" type="button" data-rm="' + esc(p.id) + '">شيل</button></td>';
+    }).join("") + '</tr>';
+    box.innerHTML = '<div style="overflow-x:auto"><table class="tbl" style="min-width:' + (120 + items.length * 180) + 'px"><tbody>' + head + body + links + '</tbody></table></div>';
+    box.querySelectorAll("[data-rm]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var a = cmpAll().filter(function (x) { return x !== b.getAttribute("data-rm"); });
+        cmpWrite(a);
+        initCompare();
+        cmpBar();
+      });
+    });
+  }
+
   /* ---------------- alerts page ---------------- */
   function searchSummary(q) {
     var bits = [];
@@ -977,10 +1082,12 @@
       else if (page === "messages") await initMessages();
       else if (page === "favorites") await initFavorites();
       else if (page === "alerts") await initAlerts();
+      else if (page === "compare") await initCompare();
       else if (page === "detail" || (page === "properties.html" && isDetail)) await initDetail();
       else if (page === "listings" || page === "properties.html") await initListings();
     } catch (e) { console.error(e); }
     await initAuthSlot();
+    cmpBar();
     wireSite();
   });
 })();
