@@ -1537,7 +1537,7 @@
       else if (page === "alerts") await initAlerts();
       else if (page === "wanted.html") await initWanted();
       else if (page === "compare") await initCompare();
-      else if (page === "card") await initCard();
+      else if (page === "card" || document.getElementById("cardRoot")) await initCard();
       else if (page === "detail" || (page === "properties.html" && isDetail)) await initDetail();
       else if (page === "listings" || page === "properties.html") await initListings();
     } catch (e) { console.error(e); }
