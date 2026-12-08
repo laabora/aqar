@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="الواحة للعقارات">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="assets/css/style.css?v=20261209n">
+<link rel="stylesheet" href="assets/css/style.css?v=20261209o">
 <meta property="og:title" content="لوحة الإدارة | الواحة للعقارات">
 <meta property="og:description" content="مراجعة الإعلانات قبل النشر ومتابعة فواتير الصفقات.">
 <meta property="og:type" content="website">
@@ -93,7 +93,7 @@
       if (!prs.length) { box.innerHTML = '<div class="empty">مفيش طلبات ترويج مستنية.</div>'; return; }
       box.innerHTML = prs.map(function (r) {
         return '<div class="card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>' + esc((r.listing && r.listing.title) || 'وحدة') + '</b><span class="bdg gold">' + esc(r.package_name) + '</span></div>' +
-          '<div style="font-size:13px;color:var(--mut);margin:6px 0">' + r.days + ' يوم · ' + money(r.amount) + ' ج.م · ' + new Date(r.created_at).toLocaleString('ar-EG') + '</div>' +
+          '<div style="font-size:13px;color:var(--mut);margin:6px 0">' + r.days + ' يوم · ' + money(r.amount) + ' ج.م · ' + arDT(r.created_at) + '</div>' +
           (r.proof_url ? '<a href="#" data-proof="' + esc(r.proof_url) + '">صورة التحويل</a>' : '<span style="color:#b42318">مفيش صورة تحويل</span>') +
           '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn g sm" data-promo-ok="' + r.id + '">تأكيد الدفع وتشغيل الترويج</button><button class="btn o sm" data-promo-no="' + r.id + '">رفض</button></div></div>';
       }).join("");
@@ -149,7 +149,7 @@
         convs.map(function (c) {
           return '<div style="border-bottom:1px solid var(--line);padding:10px 0">' +
             '<b>' + esc((c.listing && c.listing.title) || "وحدة") + '</b>' +
-            '<div style="font-size:13px;color:var(--mut)">آخر رسالة: ' + new Date(c.last_message_at).toLocaleString("ar-EG") + '</div>' +
+            '<div style="font-size:13px;color:var(--mut)">آخر رسالة: ' + arDT(c.last_message_at) + '</div>' +
             '<button class="btn o sm" data-conv="' + c.id + '" style="margin-top:6px">اعرض الرسايل</button>' +
             '<div class="msgs" id="cm-' + c.id + '"></div></div>';
         }).join("") + '</div>';
@@ -160,7 +160,7 @@
           try {
             var ms = await window.API.messages(b.getAttribute("data-conv"));
             holder.innerHTML = ms.length ? ms.map(function (m) {
-              return '<div class="bub">' + esc(m.body) + '<span>' + new Date(m.created_at).toLocaleString("ar-EG") + '</span></div>';
+              return '<div class="bub">' + esc(m.body) + '<span>' + arDT(m.created_at) + '</span></div>';
             }).join("") : '<div style="color:var(--mut);font-size:13px">مفيش رسايل.</div>';
           } catch (e) { holder.textContent = "تعذر التحميل: " + e.message; }
           b.disabled = false;
@@ -180,7 +180,7 @@
         '<div class="card">' + (deals.length ? '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>الفاتورة</th><th>التاريخ</th><th>الوحدة</th><th>سعر البيع</th><th>النسبة</th><th>المستحق</th><th>الحالة</th><th></th></tr></thead><tbody>' +
           deals.map(function (d) {
             var st = d.status === "paid" ? '<span class="bdg" style="background:#1f7a4d">مدفوعة</span>' : d.status === "waived" ? '<span class="bdg" style="background:#6b7280">معفاة</span>' : '<span class="bdg gold">غير مدفوعة</span>';
-            return '<tr><td>' + esc(d.invoice_no || "—") + '</td><td>' + new Date(d.created_at).toLocaleDateString("ar-EG") + '</td><td>' + esc(d.listing_title || "—") + '</td><td>' + money(d.sale_price) + '</td><td>' + d.commission_rate + '%</td><td><b>' + money(d.commission_amount) + '</b></td><td>' + st + '</td><td>' + (d.proof_url ? '<a href="' + d.proof_url + '" target="_blank">التحويل</a> · ' : '') + '<a href="invoice.html?id=' + encodeURIComponent(d.id) + '">فاتورة</a>' + (d.status === "unpaid" ? ' · <a href="#" data-mark="' + d.id + '">تم السداد</a>' : '') + '</td></tr>';
+            return '<tr><td>' + esc(d.invoice_no || "—") + '</td><td>' + arD(d.created_at) + '</td><td>' + esc(d.listing_title || "—") + '</td><td>' + money(d.sale_price) + '</td><td>' + d.commission_rate + '%</td><td><b>' + money(d.commission_amount) + '</b></td><td>' + st + '</td><td>' + (d.proof_url ? '<a href="' + d.proof_url + '" target="_blank">التحويل</a> · ' : '') + '<a href="invoice.html?id=' + encodeURIComponent(d.id) + '">فاتورة</a>' + (d.status === "unpaid" ? ' · <a href="#" data-mark="' + d.id + '">تم السداد</a>' : '') + '</td></tr>';
           }).join("") + '</tbody></table></div>' : '<p style="color:var(--mut)">مفيش صفقات مسجلة لسه.</p>') + '</div>';
       box.querySelectorAll("[data-mark]").forEach(function (a) {
         a.addEventListener("click", async function (e) {
@@ -279,9 +279,9 @@ document.addEventListener("click", async function (e) {
   </div>
   <div class="bottom"><span>© <span id="year">2026</span> <span data-site="brand">الواحة للعقارات</span> - جميع الحقوق محفوظة</span></div>
 </div></footer>
-<script src="assets/js/config.js?v=20261209n"></script>
-<script src="assets/js/api.js?v=20261209n"></script>
-<script src="assets/js/data.js?v=20261209n"></script>
-<script src="assets/js/app.js?v=20261209n"></script>
+<script src="assets/js/config.js?v=20261209o"></script>
+<script src="assets/js/api.js?v=20261209o"></script>
+<script src="assets/js/data.js?v=20261209o"></script>
+<script src="assets/js/app.js?v=20261209o"></script>
 </body>
 </html>

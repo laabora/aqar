@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="الواحة للعقارات">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="assets/css/style.css?v=20261209n">
+<link rel="stylesheet" href="assets/css/style.css?v=20261209o">
 <meta property="og:title" content="فاتورة نسبة الموقع | الواحة للعقارات">
 <meta property="og:description" content="فاتورة نسبة الموقع على صفقة بيع - قابلة للطباعة أو الحفظ كـ PDF.">
 <meta property="og:type" content="website">
@@ -80,15 +80,15 @@
     '<div class="invoice">' +
       '<div class="inv-head"><div><b data-site="brand">الواحة للعقارات</b><div style="font-size:13px;color:var(--mut)">فاتورة نسبة الموقع على صفقة</div></div>' +
       '<div class="inv-meta"><div>رقم الفاتورة: <b style="color:var(--navy)">' + (d.invoice_no || "—") + '</b></div>' +
-      '<div>التاريخ: ' + new Date(d.created_at).toLocaleDateString("ar-EG") + '</div>' +
+      '<div>التاريخ: ' + arD(d.created_at) + '</div>' +
       '<div>الحالة: <b style="color:' + stColor + '">' + st + '</b></div></div></div>' +
-      '<div class="inv-row"><span>البائع</span><b>' + (s.user.email || "") + '</b></div>' +
+      '<div class="inv-row"><span>الحساب</span><b>' + (s.user.email || "") + '</b></div>' +
       '<div class="inv-row"><span>الوحدة</span><b>' + (d.listing_title || "—") + '</b></div>' +
       (d.buyer_name ? '<div class="inv-row"><span>المشتري</span><b>' + d.buyer_name + '</b></div>' : '') +
       '<div class="inv-row"><span>سعر البيع</span><b>' + money(d.sale_price) + ' ج.م</b></div>' +
       '<div class="inv-row"><span>نسبة الموقع</span><b>' + d.commission_rate + '%</b></div>' +
       '<div class="inv-total"><span>المبلغ المستحق</span><span>' + money(d.commission_amount) + ' ج.م</span></div>' +
-      (d.status === "paid" && d.paid_at ? '<div class="inv-note">تم السداد بتاريخ ' + new Date(d.paid_at).toLocaleDateString("ar-EG") + '.</div>' : '') +
+      (d.status === "paid" && d.paid_at ? '<div class="inv-note">تم السداد بتاريخ ' + arD(d.paid_at) + '.</div>' : '') +
       '<div class="inv-note">دي فاتورة إلكترونية صادرة من الموقع عن صفقة تم تسجيلها. السداد بيتم بالاتفاق مع إدارة الموقع (فودافون كاش أو إنستاباي)، ومفيش أي خصم تلقائي.</div>' +
     '</div>' + payBox;
   var pb = document.getElementById("proofBtn");
@@ -106,6 +106,86 @@
         msg.textContent = "وصلت. الإدارة هتتأكد من التحويل.";
       } catch (e) { msg.textContent = "تعذر الرفع: " + e.message; pb.disabled = false; }
     });
+  }
+  if (d.buyer_id && s.user.id === d.buyer_id) {
+    var rb = document.createElement("div");
+    rb.className = "no-print";
+    box.appendChild(rb);
+    var mineRev = [];
+    try { mineRev = await window.API.myReviews(); } catch (e) {}
+    var already = (mineRev || []).filter(function (x) { return x.deal_id === d.id; })[0];
+    var starsTxt = function (n) { var t = ""; for (var i = 1; i <= 5; i++) t += (i <= n ? "★" : "☆"); return t; };
+    var card = document.createElement("div");
+    card.className = "card";
+    card.style.marginTop = "16px";
+    var h = document.createElement("h3");
+    h.style.marginBottom = "6px";
+    h.textContent = already ? "تقييمك للبائع" : "قيّم البائع";
+    card.appendChild(h);
+    if (already) {
+      var st1 = document.createElement("div");
+      st1.style.cssText = "font-size:22px;color:#c9a24a";
+      st1.textContent = starsTxt(already.rating);
+      card.appendChild(st1);
+      if (already.comment) {
+        var cm = document.createElement("div");
+        cm.style.cssText = "font-size:14px;color:var(--mut);margin-top:6px";
+        cm.textContent = already.comment;
+        card.appendChild(cm);
+      }
+    } else {
+      var sub2 = document.createElement("div");
+      sub2.style.cssText = "font-size:13px;color:var(--mut);margin-bottom:10px";
+      sub2.textContent = "الصفقة اتسجلت. تقييمك بيساعد المشترين الجايين.";
+      card.appendChild(sub2);
+      var row = document.createElement("div");
+      row.style.cssText = "display:flex;gap:6px;margin-bottom:10px";
+      var rating = 0;
+      for (var i = 1; i <= 5; i++) {
+        (function (n) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "btn o sm";
+          b.textContent = "★";
+          b.addEventListener("click", function () {
+            rating = n;
+            Array.prototype.forEach.call(row.children, function (c, ix) {
+              c.style.background = ix < n ? "#c9a24a" : "";
+              c.style.color = ix < n ? "#fff" : "";
+            });
+          });
+          row.appendChild(b);
+        })(i);
+      }
+      card.appendChild(row);
+      var ta = document.createElement("textarea");
+      ta.rows = 3;
+      ta.placeholder = "اكتب رأيك (اختياري)";
+      ta.style.cssText = "width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit";
+      card.appendChild(ta);
+      var send = document.createElement("button");
+      send.className = "btn p sm";
+      send.style.marginTop = "10px";
+      send.textContent = "إرسال التقييم";
+      var msg = document.createElement("span");
+      msg.style.cssText = "margin-inline-start:10px;font-size:13px";
+      send.addEventListener("click", async function () {
+        if (!rating) { msg.textContent = "اختار عدد النجوم الأول."; return; }
+        send.disabled = true;
+        msg.textContent = "بنبعت…";
+        try {
+          await window.API.rateSeller({ deal_id: d.id, listing_id: d.listing_id, seller_id: d.seller_id, rating: rating, comment: ta.value.trim() || null });
+          msg.textContent = "شكرًا، التقييم اتسجل.";
+          Array.prototype.forEach.call(card.querySelectorAll("button,textarea"), function (x) { x.disabled = true; });
+        } catch (e) {
+          send.disabled = false;
+          msg.textContent = String(e.message).indexOf("contact_blocked") > -1 ? "ممنوع تحط أرقام أو روابط في التقييم." : ("تعذر الإرسال: " + e.message);
+        }
+      });
+      card.appendChild(send);
+      card.appendChild(msg);
+    }
+    rb.appendChild(card);
   }
 })();
 </script>
@@ -131,9 +211,9 @@
   </div>
   <div class="bottom"><span>© <span id="year">2026</span> <span data-site="brand">الواحة للعقارات</span> - جميع الحقوق محفوظة</span></div>
 </div></footer>
-<script src="assets/js/config.js?v=20261209n"></script>
-<script src="assets/js/api.js?v=20261209n"></script>
-<script src="assets/js/data.js?v=20261209n"></script>
-<script src="assets/js/app.js?v=20261209n"></script>
+<script src="assets/js/config.js?v=20261209o"></script>
+<script src="assets/js/api.js?v=20261209o"></script>
+<script src="assets/js/data.js?v=20261209o"></script>
+<script src="assets/js/app.js?v=20261209o"></script>
 </body>
 </html>
