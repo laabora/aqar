@@ -385,6 +385,25 @@
     var d = new Date(Date.now() + 30 * 86400000).toISOString();
     return await rest("listings?id=eq." + encodeURIComponent(id), { method: "PATCH", body: { expires_at: d }, headers: { Prefer: "return=representation" } });
   };
+  window.API.createOffer = async function (listingId, sellerId, amount, message) {
+    var me = uid(); if (!me) throw new Error("signin required");
+    var rows = await rest("offers", { method: "POST", body: { listing_id: listingId, seller_id: sellerId, buyer_id: me, amount: amount, message: message || null }, headers: { Prefer: "return=representation" } });
+    return rows && rows[0];
+  };
+  window.API.myOffersAsSeller = async function () {
+    var me = uid(); if (!me) return [];
+    return await rest("offers?select=*,listing:listings(title,area)&seller_id=eq." + me + "&order=created_at.desc&limit=100");
+  };
+  window.API.myOffersAsBuyer = async function () {
+    var me = uid(); if (!me) return [];
+    return await rest("offers?select=*,listing:listings(title,area)&buyer_id=eq." + me + "&order=created_at.desc&limit=100");
+  };
+  window.API.acceptOffer = async function (id) {
+    return await rest("rpc/accept_offer", { method: "POST", body: { p_offer: id } });
+  };
+  window.API.rejectOffer = async function (id) {
+    return await rest("offers?id=eq." + encodeURIComponent(id), { method: "PATCH", body: { status: "rejected", decided_at: new Date().toISOString() }, headers: { Prefer: "return=representation" } });
+  };
   window.API.setVerified = async function (id, on) {
     return await rest("listings?id=eq." + encodeURIComponent(id), { method: "PATCH", body: { verified: !!on }, headers: { Prefer: "return=representation" } });
   };

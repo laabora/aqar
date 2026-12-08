@@ -256,6 +256,7 @@
         '<div class="facts">' + facts.map(function (f) { return "<span>" + esc(f) + "</span>"; }).join("") + '</div>' +
         '<div class="kv">' + kv.map(function (x) { return '<div><b>' + x[0] + '</b><span>' + esc(x[1]) + '</span></div>'; }).join("") + '</div>' +
         chatHtml + contactHtml +
+        (me && p.user_id && me.user.id !== p.user_id ? '<button class="btn o" id="offerBtn">قدّم عرض سعر</button><div id="offerBox"></div>' : '') +
         '<div style="display:flex;gap:8px;margin-top:8px">' +
           '<button class="btn o sm" id="shareBtn" style="flex:1">شارك الوحدة</button>' +
           '<button class="btn o sm" id="copyBtn" style="flex:1">انسخ اللينك</button>' +
@@ -268,6 +269,30 @@
         mainImg.src = b.getAttribute("data-src");
         root.querySelectorAll(".thumbs button").forEach(function (x) { x.classList.remove("on"); });
         b.classList.add("on");
+      });
+    });
+    var offerBtn = document.getElementById("offerBtn");
+    if (offerBtn) offerBtn.addEventListener("click", function () {
+      var box = document.getElementById("offerBox");
+      if (box.innerHTML) { box.innerHTML = ""; return; }
+      box.innerHTML = '<div class="card" style="padding:14px;margin-top:8px">' +
+        '<div class="field" style="margin-bottom:8px"><label>عرضك (ج.م)</label><input id="offerAmount" type="number" min="1" placeholder="' + esc(String(p.price || "")) + '"></div>' +
+        '<div class="field" style="margin-bottom:8px"><label>رسالة (اختياري)</label><input id="offerMsg" maxlength="400"></div>' +
+        '<button class="btn p sm" id="offerSend" style="width:100%">ابعت العرض</button>' +
+        '<div id="offerStatus" style="font-size:13px;margin-top:6px"></div></div>';
+      document.getElementById("offerSend").addEventListener("click", async function () {
+        var amt = Number(document.getElementById("offerAmount").value);
+        var msg = document.getElementById("offerMsg").value.trim();
+        var st = document.getElementById("offerStatus");
+        if (!amt || amt <= 0) { st.textContent = "اكتب مبلغ العرض."; return; }
+        this.disabled = true; st.textContent = "بنبعت…";
+        try {
+          await API.createOffer(p.id, p.user_id, amt, msg);
+          st.textContent = "وصل عرضك لصاحب الوحدة. لو قبل، هتتفتح فاتورة عمولة الموقع وتتسجل الصفقة.";
+        } catch (e) {
+          st.textContent = String(e.message).indexOf("contact_blocked") > -1 ? "شيل أي رقم أو لينك من الرسالة." : ("تعذر الإرسال: " + e.message);
+          this.disabled = false;
+        }
       });
     });
     var shareBtn = document.getElementById("shareBtn");
