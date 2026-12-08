@@ -251,3 +251,9 @@ footer .bottom{border-top:1px solid #1b344b;margin-top:24px;padding-top:16px;fon
 /* honest note under catalogue headings */
 .catalog-note{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:#7b8794;margin-top:6px;background:#f7f5f0;border:1px solid #eee9e0;border-radius:999px;padding:5px 12px}
 .catalog-note::before{content:"i";display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#dfe5ea;color:#43525f;font-size:10px;font-weight:700;font-style:italic}
+
+
+/* English mode (LTR): let the header wrap instead of overlapping */
+html[dir="ltr"] header .wrap { flex-wrap: wrap; row-gap: 8px; }
+html[dir="ltr"] header nav { flex-wrap: wrap; row-gap: 6px; }
+html[dir="ltr"] header nav a { white-space: nowrap; }

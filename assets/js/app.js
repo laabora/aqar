@@ -50,7 +50,7 @@
   }
   function priceText(p) {
     var unit = p.price_unit ? " / " + p.price_unit : "";
-    return money(p.price) + " ج.م" + unit;
+    return money(p.price) + (enMode() ? " EGP" : " ج.م") + unit;
   }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -433,9 +433,10 @@
     byId[p.id] = p;
     var gallery = (p.images && p.images.length ? p.images : (p.gallery && p.gallery.length ? p.gallery : [imgOf(p)]));
     var facts = [];
-    if (p.beds) facts.push(p.beds + " غرف نوم");
-    if (p.baths) facts.push(p.baths + " حمام");
-    if (p.size) facts.push(p.size + " م²");
+    var enL = enMode();
+    if (p.beds) facts.push(p.beds + (enL ? (Number(p.beds) > 1 ? " bedrooms" : " bedroom") : " غرف نوم"));
+    if (p.baths) facts.push(p.baths + (enL ? " bathrooms" : " حمام"));
+    if (p.size) facts.push(p.size + (enL ? " m²" : " م²"));
     facts.push(p.type);
     var me = null;
     try { me = await API.Auth.current(); } catch (e) {}
