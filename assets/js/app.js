@@ -1498,8 +1498,9 @@
     if (S.phone) contact.push("تليفون: " + S.phone);
     if (S.email) contact.push("إيميل: " + S.email);
     if (S.address) contact.push(S.address);
-    if (!contact.length) contact.push("للتواصل والاستفسار من خلال الموقع: " + location.origin + location.pathname.replace(/card\.html$/, "") + "properties.html");
-    var perMeter = p.size && p.price ? money(Math.round(p.price / p.size)) + " ج.م للمتر" : "";
+    if (!contact.length) contact.push("للتواصل والاستفسار من خلال الموقع: " + location.host + location.pathname.replace(/card\.html$/, ""));
+    var perMeter = p.size && p.price ? arNum(Math.round(p.price / p.size)) + " ج.م للمتر" : "";
+    var priceAr = arNum(p.price) + " ج.م" + (p.price_unit ? " / " + p.price_unit : "");
     root.innerHTML = '<div class="cardpdf" style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px">' +
       '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2px solid var(--navy);padding-bottom:12px;margin-bottom:14px">' +
         '<div><div style="font-size:19px;font-weight:800;color:var(--navy)">' + esc(S.brand || "الواحة للعقارات") + '</div>' +
@@ -1508,7 +1509,7 @@
       '</div>' +
       '<h1 style="font-size:19px;margin:0 0 4px;line-height:1.5">' + esc(p.title) + '</h1>' +
       '<div style="font-size:12.5px;color:var(--mut);margin-bottom:8px">📍 ' + esc(p.area) + (p.city ? " - " + esc(p.city) : "") + '</div>' +
-      '<div style="font-size:21px;font-weight:800;color:var(--navy)">' + priceText(p) + '</div>' +
+      '<div style="font-size:21px;font-weight:800;color:var(--navy)">' + priceAr + '</div>' +
       (perMeter ? '<div style="font-size:12.5px;color:var(--mut);margin-bottom:10px">' + perMeter + '</div>' : '<div style="margin-bottom:10px"></div>') +
       '<div style="display:grid;grid-template-columns:' + (imgs.length === 1 ? '1fr' : '1fr 1fr') + ';gap:6px;margin-bottom:14px">' +
         imgs.map(function (u) { return '<img src="' + esc(u) + '" alt="' + esc(p.title) + '" style="width:100%;height:' + (imgs.length === 1 ? '260px' : '140px') + ';object-fit:cover;border-radius:9px">'; }).join("") +
