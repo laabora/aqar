@@ -1510,8 +1510,8 @@
       '<div style="font-size:12.5px;color:var(--mut);margin-bottom:8px">📍 ' + esc(p.area) + (p.city ? " - " + esc(p.city) : "") + '</div>' +
       '<div style="font-size:21px;font-weight:800;color:var(--navy)">' + priceText(p) + '</div>' +
       (perMeter ? '<div style="font-size:12.5px;color:var(--mut);margin-bottom:10px">' + perMeter + '</div>' : '<div style="margin-bottom:10px"></div>') +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px">' +
-        imgs.map(function (u) { return '<img src="' + esc(u) + '" alt="' + esc(p.title) + '" style="width:100%;height:140px;object-fit:cover;border-radius:9px">'; }).join("") +
+      '<div style="display:grid;grid-template-columns:' + (imgs.length === 1 ? '1fr' : '1fr 1fr') + ';gap:6px;margin-bottom:14px">' +
+        imgs.map(function (u) { return '<img src="' + esc(u) + '" alt="' + esc(p.title) + '" style="width:100%;height:' + (imgs.length === 1 ? '260px' : '140px') + ';object-fit:cover;border-radius:9px">'; }).join("") +
       '</div>' +
       '<table class="tbl" style="width:100%;margin-bottom:12px">' + rows.map(function (x) { return '<tr><th style="text-align:right;width:36%;font-size:12.5px">' + esc(x[0]) + '</th><td style="font-size:12.5px">' + esc(String(x[1])) + '</td></tr>'; }).join("") + '</table>' +
       (p.description ? '<div style="font-size:12.5px;color:#334;line-height:1.9;margin-bottom:12px">' + esc(String(p.description).slice(0, 700)) + '</div>' : '') +
