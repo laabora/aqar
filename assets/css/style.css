@@ -199,3 +199,9 @@ footer .bottom{border-top:1px solid #1b344b;margin-top:24px;padding-top:16px;fon
 .quickRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .chip{background:#eef2f6;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13.5px;font-family:inherit;color:var(--navy);cursor:pointer}
 .chip:active{background:#dde5ee}
+
+/* favorites */
+.pcard{position:relative}
+.favbtn{position:absolute;top:10px;inset-inline-end:10px;z-index:4;width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.94);color:#a8355e;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 10px rgba(13,43,71,.18);padding:0}
+.favbtn.on{color:#c2185b;background:#fff}
+.bdg.drop{background:#c2185b}

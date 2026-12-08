@@ -41,14 +41,18 @@
     var y = document.getElementById("year");
     if (y) y.textContent = new Date().getFullYear();
   }
+  function favLink() {
+    var n = favCountDrops();
+    return '<a class="btn o sm" href="favorites.html">المفضلة' + (n ? ' <b style="color:#c2185b">●</b>' : '') + '</a>';
+  }
   async function initAuthSlot() {
     var slot = document.getElementById("authSlot");
     if (!slot || !API.Auth) return null;
     var s = await API.Auth.current();
     if (s) {
-      slot.innerHTML = '<a class="btn o sm" href="messages.html">رسايلي</a><a class="btn o sm" href="my-listings.html">وحداتي</a><a class="btn p sm" href="add-listing.html">أضف وحدتك</a>';
+      slot.innerHTML = favLink() + '<a class="btn o sm" href="messages.html">رسايلي</a><a class="btn o sm" href="my-listings.html">وحداتي</a><a class="btn p sm" href="add-listing.html">أضف وحدتك</a>';
     } else {
-      slot.innerHTML = '<a class="btn o sm" href="login.html">دخول</a><a class="btn g sm" href="login.html?mode=signup">أضف وحدتك</a>';
+      slot.innerHTML = favLink() + '<a class="btn o sm" href="login.html">دخول</a><a class="btn g sm" href="login.html?mode=signup">أضف وحدتك</a>';
     }
     return s;
   }
@@ -64,11 +68,57 @@
     if (p.images && p.images.length) return p.images[0];
     return p.img || "assets/img/facade.jpg";
   }
+  /* ---------------- favorites ---------------- */
+  var FAV_KEY = "aqar_favs_v1";
+  var byId = {};
+  function favAll() { try { return JSON.parse(localStorage.getItem(FAV_KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function favWrite(o) { try { localStorage.setItem(FAV_KEY, JSON.stringify(o)); } catch (e) {} }
+  function favHas(id) { return !!favAll()[id]; }
+  function favList() {
+    var a = favAll();
+    return Object.keys(a).map(function (k) { return Object.assign({ id: k }, a[k]); }).sort(function (x, y) { return (y.at || 0) - (x.at || 0); });
+  }
+  function favToggle(p) {
+    var all = favAll();
+    if (all[p.id]) { delete all[p.id]; }
+    else { all[p.id] = { price: Number(p.price) || 0, title: p.title || "", area: p.area || "", img: imgOf(p), at: Date.now() }; }
+    favWrite(all);
+    return !!all[p.id];
+  }
+  function favDropped(p) {
+    var f = favAll()[p.id];
+    return !!(f && f.price && p.price && Number(p.price) < Number(f.price));
+  }
+  function noteDrop(id) { var a = favAll(); if (a[id] && !a[id].drop) { a[id].drop = true; favWrite(a); } }
+  function clearDropFlags() { var a = favAll(); var ch = false; Object.keys(a).forEach(function (k) { if (a[k].drop) { delete a[k].drop; ch = true; } }); if (ch) favWrite(a); }
+  function favCountDrops() { var a = favAll(); return Object.keys(a).filter(function (k) { return a[k].drop; }).length; }
+  function favBtnHtml(id) {
+    var on = favHas(id);
+    return '<button class="favbtn' + (on ? " on" : "") + '" type="button" data-fav="' + esc(id) + '" aria-pressed="' + (on ? "true" : "false") + '" aria-label="أضف للمفضلة">' + (on ? "♥" : "♡") + '</button>';
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest("[data-fav]") : null;
+    if (!b) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var id = b.getAttribute("data-fav");
+    var on = favToggle(byId[id] || { id: id });
+    b.classList.toggle("on", on);
+    if (b.hasAttribute("data-fav-label")) b.textContent = on ? "♥ في المفضلة" : "♡ أضف للمفضلة";
+    else b.textContent = on ? "♥" : "♡";
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    window.dispatchEvent(new CustomEvent("favchange", { detail: { id: id, on: on } }));
+  }, true);
+
   function cardHtml(p) {
+    byId[p.id] = p;
     var href = "property.html?id=" + encodeURIComponent(p.id);
+    var drop = favDropped(p);
+    if (drop) noteDrop(p.id);
     return '<article class="pcard">' +
+      favBtnHtml(p.id) +
       '<a class="ph" href="' + href + '"><img src="' + esc(imgOf(p)) + '" alt="' + esc(p.title) + '" loading="lazy">' +
-      '<div class="badges"><span class="bdg gold">' + esc(p.purpose) + '</span><span class="bdg">' + esc(p.type) + '</span>' + (p.verified ? '<span class="bdg" style="background:#1f7a4d">موثّق ✓</span>' : '') + '</div></a>' +
+      '<div class="badges"><span class="bdg gold">' + esc(p.purpose) + '</span><span class="bdg">' + esc(p.type) + '</span>' + (p.verified ? '<span class="bdg" style="background:#1f7a4d">موثّق ✓</span>' : '') + (drop ? '<span class="bdg drop">نزل السعر</span>' : '') + '</div></a>' +
       '<div class="body"><div class="price">' + priceText(p) + '</div>' +
       '<h3><a href="' + href + '">' + esc(p.title) + '</a></h3>' +
       '<div class="loc">📍 ' + esc(p.area) + (p.city ? " - " + esc(p.city) : "") + '</div>' +
@@ -215,6 +265,7 @@
       return;
     }
     document.title = p.title + " | " + (S.brand || "عقارات");
+    byId[p.id] = p;
     var gallery = (p.images && p.images.length ? p.images : (p.gallery && p.gallery.length ? p.gallery : [imgOf(p)]));
     var facts = [];
     if (p.beds) facts.push(p.beds + " غرف نوم");
@@ -252,6 +303,7 @@
         '<h1>' + esc(p.title) + '</h1>' +
         '<div style="color:var(--mut);font-size:14px">📍 ' + esc(p.area) + (p.city ? " - " + esc(p.city) : "") + '</div>' +
         '<div class="price">' + priceText(p) + '</div>' +
+        (favDropped(p) ? '<div class="note" style="margin:8px 0;background:#fdecf2;border-color:#f7c6d8">السعر نزل من ' + money(favAll()[p.id].price) + ' ج.م لـ ' + money(p.price) + ' ج.م من وقت ما ضفتها للمفضلة.</div>' : '') +
         '<div class="ref">' + esc(p.purpose) + ' · ' + esc(p.type) + (p.verified ? ' · <span style="color:#1f7a4d;font-weight:700">موثّق ✓</span>' : '') + '</div>' +
         '<div class="facts">' + facts.map(function (f) { return "<span>" + esc(f) + "</span>"; }).join("") + '</div>' +
         '<div class="kv">' + kv.map(function (x) { return '<div><b>' + x[0] + '</b><span>' + esc(x[1]) + '</span></div>'; }).join("") + '</div>' +
@@ -261,6 +313,7 @@
           '<button class="btn o sm" id="shareBtn" style="flex:1">شارك الوحدة</button>' +
           '<button class="btn o sm" id="copyBtn" style="flex:1">انسخ اللينك</button>' +
         '</div>' +
+        '<button class="btn o sm" type="button" data-fav-label="1" data-fav="' + esc(p.id) + '" style="width:100%;margin-top:8px">' + (favHas(p.id) ? "♥ في المفضلة" : "♡ أضف للمفضلة") + '</button>' +
         '<div class="hint">الكلام كله بينك وبين صاحب الوحدة بيمشي على الموقع. أرقام التواصل بتتفتح للطرفين بعد دفع عمولة الموقع (١٪) على الصفقة.</div></aside></div>' +
       '<section style="padding-top:34px"><div class="sec-head"><div><h2>وحدات تانية</h2><p class="sub">إعلانات قريبة من نفس المنطقة</p></div><a class="btn o sm" href="properties.html?area=' + encodeURIComponent(p.area) + '">كل وحدات ' + esc(p.area) + '</a></div><div class="grid g3" id="similar"></div></section>';
     var mainImg = document.getElementById("mainImg");
@@ -706,6 +759,58 @@
     setInterval(function () { load(false); }, 5000);
   }
 
+  /* ---------------- favorites page ---------------- */
+  async function initFavorites() {
+    var grid = document.getElementById("favGrid");
+    var empty = document.getElementById("favEmpty");
+    var note = document.getElementById("favNote");
+    if (!grid) return;
+    var favs = favList();
+    if (!favs.length) {
+      grid.innerHTML = "";
+      if (empty) empty.style.display = "block";
+      if (note) note.style.display = "none";
+      return;
+    }
+    if (empty) empty.style.display = "none";
+    var items = [];
+    var gone = [];
+    for (var i = 0; i < favs.length; i++) {
+      var f = favs[i];
+      var isDb = /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(f.id);
+      if (isDb && API.enabled) {
+        var cur = null;
+        try { cur = await API.getById(f.id); } catch (e) { cur = null; }
+        if (cur) items.push(cur); else gone.push(f.id);
+      } else {
+        items.push({ id: f.id, title: f.title, area: f.area, price: f.price, img: f.img, purpose: "", type: "" });
+      }
+    }
+    if (gone.length) {
+      var all = favAll();
+      gone.forEach(function (id) { delete all[id]; });
+      favWrite(all);
+    }
+    var drops = items.filter(favDropped);
+    grid.innerHTML = items.length ? items.map(cardHtml).join("") : '<div class="empty" style="grid-column:1/-1;margin:20px 0">الوحدات اللي في مفضلتك مش متاحة دلوقتي.</div>';
+    if (note) {
+      var msgs = [];
+      if (drops.length) msgs.push("في " + drops.length + " وحدة من اللي في مفضلتك نزل سعرها. بص على العلامة الوردية.");
+      if (gone.length) msgs.push("في " + gone.length + " إعلان اتشال من الموقع، وشلناه من المفضلة.");
+      note.style.display = msgs.length ? "block" : "none";
+      note.textContent = msgs.join(" ");
+    }
+    drops.forEach(function (p) { noteDrop(p.id); });
+    clearDropFlags();
+    window.addEventListener("favchange", function (e) {
+      if (e.detail.on) return;
+      var el = grid.querySelector('[data-fav="' + e.detail.id + '"]');
+      var card = el && el.closest ? el.closest(".pcard") : null;
+      if (card) card.remove();
+      if (!grid.querySelector(".pcard") && empty) empty.style.display = "block";
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", async function () {
     initNav();
     wireSite();
@@ -717,6 +822,7 @@
       else if (page === "add") await initAdd();
       else if (page === "mine") await initMine();
       else if (page === "messages") await initMessages();
+      else if (page === "favorites") await initFavorites();
       else if (page === "detail" || (page === "properties.html" && isDetail)) await initDetail();
       else if (page === "listings" || page === "properties.html") await initListings();
     } catch (e) { console.error(e); }
