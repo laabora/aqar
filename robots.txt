@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://laabora.github.io/aqar/sitemap.xml

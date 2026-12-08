@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الوحدات المتاحة | الواحة للعقارات</title>
+<meta name="description" content="كل الوحدات المتاحة للبيع والإيجار: شقق، فيلات، تاون هاوس، مكاتب، محلات، شاليهات وأراضي. فلتر بالسعر والمنطقة وعدد الغرف.">
+<meta name="theme-color" content="#0d2b47">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+<meta property="og:title" content="الوحدات المتاحة | الواحة للعقارات">
+<meta property="og:description" content="كل الوحدات المتاحة للبيع والإيجار: شقق، فيلات، تاون هاوس، مكاتب، محلات، شاليهات وأراضي. فلتر بالسعر والمنطقة وعدد الغرف.">
+<meta property="og:type" content="website">
+</head>
+<body data-page="properties.html">
+<div class="demo"><b>نسخة تجريبية:</b> أرقام التليفون والواتساب والعناوين والأسعار كلها للعرض فقط، وبتتغير من ملف <b>assets/js/data.js</b></div>
+<header><div class="wrap">
+  <a class="brand" href="index.html">
+    <span class="mark">و</span>
+    <span><b data-site="brand">الواحة للعقارات</b><small data-site="brandEn">AL WAHA REAL ESTATE</small></span>
+  </a>
+  <nav><a href="index.html">الرئيسية</a><a href="properties.html" class="on">الوحدات</a><a href="services.html">خدماتنا</a><a href="about.html">عن الشركة</a><a href="articles/index.html">مقالات</a><a href="contact.html">تواصل</a></nav>
+  <div class="hact">
+    <a class="btn w sm" data-wa href="#" data-wa-text="السلام عليكم، عايز أستفسر عن وحدة عقارية.">واتساب</a>
+    <button class="burger" aria-label="القائمة" aria-expanded="false">☰</button>
+  </div>
+</div>
+<div class="mnav"><a href="index.html">الرئيسية</a><a href="properties.html" class="on">الوحدات</a><a href="services.html">خدماتنا</a><a href="about.html">عن الشركة</a><a href="articles/index.html">مقالات</a><a href="contact.html">تواصل</a></div>
+</header>
+
+<main>
+<section style="padding-top:26px">
+  <div class="wrap">
+    <h1 style="font-size:clamp(24px,4vw,34px)">الوحدات المتاحة</h1>
+    <p class="sub">اختار النوع والمنطقة والميزانية، والنتائج بتتحدث فورًا.</p>
+    <div class="filters">
+      <div class="chips" style="margin-bottom:14px">
+        <a class="chip on" href="#" data-purpose="">الكل</a>
+        <a class="chip" href="#" data-purpose="بيع">للبيع</a>
+        <a class="chip" href="#" data-purpose="إيجار">للإيجار</a>
+      </div>
+      <div class="row">
+        <div class="field"><label for="fType">نوع الوحدة</label><select id="fType"></select></div>
+        <div class="field"><label for="fArea">المنطقة</label><select id="fArea"></select></div>
+        <div class="field"><label for="fBudget">الميزانية (للبيع)</label>
+          <select id="fBudget">
+            <option value="">أي سعر</option>
+            <option value="0-3000000">أقل من 3 مليون</option>
+            <option value="3000000-6000000">3 - 6 مليون</option>
+            <option value="6000000-10000000">6 - 10 مليون</option>
+            <option value="10000000-999999999">أكتر من 10 مليون</option>
+          </select></div>
+        <div class="field"><label for="fBeds">أقل عدد غرف</label>
+          <select id="fBeds"><option value="">أي عدد</option><option value="2">2 غرف وأكتر</option><option value="3">3 غرف وأكتر</option><option value="4">4 غرف وأكتر</option></select></div>
+      </div>
+      <div class="row2">
+        <div class="count" id="count"></div>
+        <div class="field" style="min-width:200px"><label for="fSort">الترتيب</label>
+          <select id="fSort"><option value="new">الأحدث</option><option value="price-asc">الأقل سعرًا</option><option value="price-desc">الأعلى سعرًا</option><option value="size">الأكبر مساحة</option></select></div>
+      </div>
+    </div>
+    <div class="grid g3" id="listings"></div>
+    <div class="empty" id="empty" style="display:none">
+      <h3 style="color:var(--navy);margin-bottom:6px">مفيش وحدات مطابقة للفلتر ده</h3>
+      <p>جرّب توسّع الميزانية أو تغيّر المنطقة، أو كلمنا على واتساب ونبعتلك وحدات مش منشورة.</p>
+      <a class="btn w" style="margin-top:14px" data-wa href="#" data-wa-text="السلام عليكم، بدور على وحدة بمواصفات معينة ومش لاقيها على الموقع.">كلمنا على واتساب</a>
+    </div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap">
+  <div class="cols">
+    <div>
+      <div class="brand" style="margin-bottom:10px"><span class="mark">و</span><span><b data-site="brand">الواحة للعقارات</b><small data-site="brandEn">AL WAHA REAL ESTATE</small></span></div>
+      <p style="color:#a9bac8">بيع وشراء وتأجير وإدارة العقارات. بنمشي معاك من أول المعاينة لحد تسليم المفتاح وتوثيق العقد.</p>
+      <p style="margin-top:10px;font-size:12.5px;color:#8fa1b0" data-site="license"></p>
+    </div>
+    <div><h4>الموقع</h4>
+      <a href="index.html">الرئيسية</a><a href="properties.html">كل الوحدات</a><a href="services.html">خدماتنا</a><a href="about.html">عن الشركة</a>
+    </div>
+    <div><h4>روابط</h4>
+      <a href="articles/index.html">مقالات عقارية</a><a href="contact.html">تواصل معنا</a><a href="properties.html?purpose=بيع">وحدات للبيع</a><a href="properties.html?purpose=إيجار">وحدات للإيجار</a>
+    </div>
+    <div><h4>تواصل</h4>
+      <a data-site="phone" href="#"></a>
+      <a data-site="email" href="#"></a>
+      <span style="display:block;padding:3px 0" data-site="address"></span>
+      <span style="display:block;padding:3px 0;color:#93a5b4" data-site="hours"></span>
+    </div>
+  </div>
+  <div class="bottom"><span>© <span id="year">2026</span> <span data-site="brand">الواحة للعقارات</span> - جميع الحقوق محفوظة</span><span>الموقع للعرض التجريبي · الصور توضيحية</span></div>
+</div></footer>
+<a class="float" data-wa href="#" data-wa-text="السلام عليكم، عايز أستفسر عن وحدة عقارية.">واتساب</a>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
