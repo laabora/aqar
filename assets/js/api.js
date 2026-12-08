@@ -136,8 +136,14 @@
     if (!s) throw new Error("signin required");
     payload.user_id = s.user.id;
     payload.status = 'pending';
+    var cName = payload.contact_name || "", cPhone = payload.contact_phone || "";
+    delete payload.contact_name; delete payload.contact_phone;
     var r = await rest("listings", { method: "POST", body: payload, headers: { Prefer: "return=representation" } });
-    return r.data && r.data[0];
+    var row = r.data && r.data[0];
+    if (row && (cName || cPhone) && window.API && window.API.saveContact) {
+      try { await window.API.saveContact(row.id, s.user.id, cName, cPhone); } catch (e) { console.warn(e.message); }
+    }
+    return row;
   }
   async function mine() {
     if (!enabled) throw new Error("not configured");
@@ -320,5 +326,93 @@
       body: { status: status, rejection_reason: reason || null, reviewed_at: new Date().toISOString() },
       headers: { Prefer: "return=representation" }
     });
+  };
+})();
+
+
+/* ===== شات بين البائع والمشتري + قفل أرقام التواصل ===== */
+(function () {
+  var cfg = window.SUPABASE_CONFIG || {};
+  var BASE = (cfg.url || "").replace(/\/$/, "");
+  var KEY = cfg.anonKey || "";
+  function sess() { try { return JSON.parse(localStorage.getItem("aqar_session_v1") || "null"); } catch (e) { return null; } }
+  function tok() { var s = sess(); return (s && s.access_token) || KEY; }
+  function uid() { var s = sess(); return (s && s.user && s.user.id) || null; }
+  async function rest(path, opts) {
+    opts = opts || {};
+    var r = await fetch(BASE + "/rest/v1/" + path, {
+      method: opts.method || "GET",
+      headers: Object.assign({ apikey: KEY, Authorization: "Bearer " + tok() }, opts.headers || {}),
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+    var t = await r.text();
+    if (!r.ok) throw new Error("api " + r.status + ": " + t.slice(0, 250));
+    return t ? JSON.parse(t) : null;
+  }
+  window.API.uid = uid;
+  window.API.getContact = async function (listingId) {
+    if (!listingId) return null;
+    var rows = await rest("listing_contacts?select=contact_name,contact_phone&listing_id=eq." + encodeURIComponent(listingId) + "&limit=1");
+    return (rows && rows[0]) || null;
+  };
+  window.API.saveContact = async function (listingId, ownerId, name, phone) {
+    if (!name && !phone) return null;
+    var rows = await rest("listing_contacts?on_conflict=listing_id", {
+      method: "POST",
+      body: { listing_id: listingId, owner_id: ownerId, contact_name: name || null, contact_phone: phone || null },
+      headers: { Prefer: "resolution=merge-duplicates,return=representation" }
+    });
+    return rows && rows[0];
+  };
+  window.API.startConversation = async function (listingId, sellerId) {
+    var me = uid();
+    if (!me) throw new Error("signin required");
+    if (!sellerId) throw new Error("الإعلان ده للعرض بس");
+    var rows = await rest("conversations?on_conflict=listing_id,buyer_id", {
+      method: "POST",
+      body: { listing_id: listingId, seller_id: sellerId, buyer_id: me },
+      headers: { Prefer: "resolution=merge-duplicates,return=representation" }
+    });
+    return rows && rows[0];
+  };
+  window.API.myConversations = async function () {
+    var me = uid(); if (!me) return [];
+    return await rest("conversations?select=*,listing:listings(title,area,price,images)&or=(seller_id.eq." + me + ",buyer_id.eq." + me + ")&order=last_message_at.desc&limit=100");
+  };
+  window.API.getPaymentSettings = async function () {
+    var rows = await rest("payment_settings?select=key,value");
+    var o = {};
+    (rows || []).forEach(function (r) { o[r.key] = r.value; });
+    return o;
+  };
+  window.API.uploadProof = async function (file) {
+    var me = uid(); if (!me) throw new Error("signin required");
+    var blob = await window.API.compress(file, 1600, 0.85);
+    var path = me + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + ".jpg";
+    var r = await fetch(BASE + "/storage/v1/object/transfer-proofs/" + path, {
+      method: "POST",
+      headers: { apikey: KEY, Authorization: "Bearer " + tok(), "Content-Type": "image/jpeg" },
+      body: blob
+    });
+    if (!r.ok) throw new Error("upload " + r.status + ": " + (await r.text()).slice(0, 200));
+    return BASE + "/storage/v1/object/public/transfer-proofs/" + path;
+  };
+  window.API.submitProof = async function (dealId, url) {
+    return await rest("rpc/submit_transfer_proof", { method: "POST", body: { p_deal: dealId, p_url: url } });
+  };
+  window.API.allConversations = async function () {
+    return await rest("conversations?select=*,listing:listings(title,area)&order=last_message_at.desc&limit=200");
+  };
+  window.API.getConversation = async function (id) {
+    var rows = await rest("conversations?select=*,listing:listings(title,area,price,images)&id=eq." + encodeURIComponent(id) + "&limit=1");
+    return (rows && rows[0]) || null;
+  };
+  window.API.messages = async function (convId) {
+    return await rest("messages?select=id,sender_id,body,created_at&conversation_id=eq." + encodeURIComponent(convId) + "&order=created_at.asc&limit=300");
+  };
+  window.API.sendMessage = async function (convId, body) {
+    var me = uid(); if (!me) throw new Error("signin required");
+    var rows = await rest("messages", { method: "POST", body: { conversation_id: convId, sender_id: me, body: body }, headers: { Prefer: "return=representation" } });
+    return rows && rows[0];
   };
 })();

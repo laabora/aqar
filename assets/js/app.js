@@ -46,7 +46,7 @@
     if (!slot || !API.Auth) return null;
     var s = await API.Auth.current();
     if (s) {
-      slot.innerHTML = '<a class="btn o sm" href="my-listings.html">وحداتي</a><a class="btn p sm" href="add-listing.html">أضف وحدتك</a>';
+      slot.innerHTML = '<a class="btn o sm" href="messages.html">رسايلي</a><a class="btn o sm" href="my-listings.html">وحداتي</a><a class="btn p sm" href="add-listing.html">أضف وحدتك</a>';
     } else {
       slot.innerHTML = '<a class="btn o sm" href="login.html">دخول</a><a class="btn g sm" href="login.html?mode=signup">أضف وحدتك</a>';
     }
@@ -219,8 +219,16 @@
     if (p.baths) facts.push(p.baths + " حمام");
     if (p.size) facts.push(p.size + " م²");
     facts.push(p.type);
-    var phone = p.contact_phone || S.whatsapp;
-    var waHref = phone ? "https://wa.me/" + String(phone).replace(/[^\d]/g, "") + "?text=" + encodeURIComponent(waMsg(p)) : waLink(waMsg(p));
+    var me = null;
+    try { me = await API.Auth.current(); } catch (e) {}
+    var contact = null;
+    if (API.enabled && me && p.user_id) { try { contact = await API.getContact(p.id); } catch (e) {} }
+    var chatHtml = me
+      ? '<button class="btn p" id="chatStart">شات مع صاحب الإعلان</button>'
+      : '<a class="btn p" href="login.html?next=' + encodeURIComponent("property.html?id=" + p.id) + '">سجل دخول عشان تتكلم مع صاحب الإعلان</a>';
+    var contactHtml = (contact && contact.contact_phone)
+      ? '<a class="btn o" href="tel:' + esc(String(contact.contact_phone).replace(/\s/g, "")) + '">اتصال: ' + esc(contact.contact_phone) + '</a>'
+      : '';
     var kv = [];
     if (p.size) kv.push(["المساحة", p.size + " م²"]);
     if (p.delivery) kv.push(["التسليم", p.delivery]);
@@ -240,12 +248,11 @@
         '<h1>' + esc(p.title) + '</h1>' +
         '<div style="color:var(--mut);font-size:14px">📍 ' + esc(p.area) + (p.city ? " - " + esc(p.city) : "") + '</div>' +
         '<div class="price">' + priceText(p) + '</div>' +
-        '<div class="ref">' + esc(p.purpose) + ' · ' + esc(p.type) + (p.contact_name ? " · " + esc(p.contact_name) : "") + '</div>' +
+        '<div class="ref">' + esc(p.purpose) + ' · ' + esc(p.type) + '</div>' +
         '<div class="facts">' + facts.map(function (f) { return "<span>" + esc(f) + "</span>"; }).join("") + '</div>' +
         '<div class="kv">' + kv.map(function (x) { return '<div><b>' + x[0] + '</b><span>' + esc(x[1]) + '</span></div>'; }).join("") + '</div>' +
-        '<a class="btn w" href="' + waHref + '" target="_blank" rel="noopener">اسأل صاحب الإعلان على واتساب</a>' +
-        (p.contact_phone ? '<a class="btn o" href="tel:' + esc(String(p.contact_phone).replace(/\s/g, "")) + '">اتصال: ' + esc(p.contact_phone) + '</a>' : '') +
-        '<div class="hint">اتفق مع صاحب الوحدة قبل أي معاينة أو دفع</div></aside></div>' +
+        chatHtml + contactHtml +
+        '<div class="hint">الكلام كله بينك وبين صاحب الوحدة بيمشي على الموقع. أرقام التواصل بتتفتح للطرفين بعد دفع عمولة الموقع (١٪) على الصفقة.</div></aside></div>' +
       '<section style="padding-top:34px"><div class="sec-head"><div><h2>وحدات تانية</h2><p class="sub">إعلانات قريبة من نفس المنطقة</p></div><a class="btn o sm" href="properties.html?area=' + encodeURIComponent(p.area) + '">كل وحدات ' + esc(p.area) + '</a></div><div class="grid g3" id="similar"></div></section>';
     var mainImg = document.getElementById("mainImg");
     root.querySelectorAll(".thumbs button").forEach(function (b) {
@@ -254,6 +261,14 @@
         root.querySelectorAll(".thumbs button").forEach(function (x) { x.classList.remove("on"); });
         b.classList.add("on");
       });
+    });
+    var chatBtn = document.getElementById("chatStart");
+    if (chatBtn) chatBtn.addEventListener("click", async function () {
+      chatBtn.disabled = true; chatBtn.textContent = "بنفتح المحادثة…";
+      try {
+        var cv = await API.startConversation(p.id, p.user_id);
+        window.location.href = "messages.html?c=" + encodeURIComponent(cv.id);
+      } catch (e) { alert("تعذر فتح المحادثة: " + e.message); chatBtn.disabled = false; chatBtn.textContent = "شات مع صاحب الإعلان"; }
     });
     var sim = [];
     if (API.enabled) {
@@ -495,6 +510,70 @@
     });
   }
 
+  /* ---------------- messages / chat ---------------- */
+  function timeShort(iso) {
+    try { return new Date(iso).toLocaleString("ar-EG", { hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; }
+  }
+  async function initMessages() {
+    var wrap = document.getElementById("msgWrap");
+    if (!wrap) return;
+    var s = await API.Auth.current();
+    if (!s) { wrap.innerHTML = '<div class="empty">لازم تسجل دخول عشان تشوف رسايلك.<br><a class="btn p" style="margin-top:12px" href="login.html?next=messages.html">دخول / تسجيل</a></div>'; return; }
+    var me = s.user.id;
+    var current = new URLSearchParams(window.location.search).get("c");
+    var convs = [];
+    try { convs = await API.myConversations(); } catch (e) { wrap.innerHTML = '<div class="empty">تعذر تحميل المحادثات: ' + esc(e.message) + '</div>'; return; }
+    if (!convs.length) { wrap.innerHTML = '<div class="empty">مفيش محادثات لسه.<br><span style="font-size:13px">لما تبعت رسالة لصاحب إعلان من صفحة الوحدة، المحادثة هتظهر هنا.</span></div>'; return; }
+    if (!current || !convs.filter(function (c) { return c.id === current; }).length) current = convs[0].id;
+    var list = convs.map(function (c) {
+      var role = c.seller_id === me ? "أنت البائع" : "أنت المشتري";
+      return '<a class="conv' + (c.id === current ? " on" : "") + '" href="messages.html?c=' + encodeURIComponent(c.id) + '">' +
+        '<b>' + esc((c.listing && c.listing.title) || "وحدة") + '</b>' +
+        '<span>' + esc(role) + ' · ' + esc((c.listing && c.listing.area) || "") + '</span>' +
+        '<span style="font-size:12px">' + timeShort(c.last_message_at) + '</span></a>';
+    }).join("");
+    wrap.innerHTML = '<div class="msgGrid"><div class="convList">' + list + '</div><div class="chatPane" id="chatPane"><div class="empty">بنحمّل…</div></div></div>';
+    var pane = document.getElementById("chatPane");
+    var conv = convs.filter(function (c) { return c.id === current; })[0];
+    var contact = null;
+    if (conv.listing_id) { try { contact = await API.getContact(conv.listing_id); } catch (e) {} }
+    var banner = (contact && contact.contact_phone)
+      ? '<div class="info" style="margin:0 0 10px">بيانات التواصل مفتوحة: <b>' + esc(contact.contact_name || "صاحب الإعلان") + '</b> · <a href="tel:' + esc(String(contact.contact_phone).replace(/\s/g, "")) + '" style="color:var(--navy);font-weight:700">' + esc(contact.contact_phone) + '</a></div>'
+      : '<div class="note" style="margin:0 0 10px">أرقام التواصل مقفولة لحد ما عمولة الموقع (١٪) تتدفع على الصفقة. الكلام كله هنا على الموقع.</div>';
+    pane.innerHTML = '<div class="chatHead"><b>' + esc((conv.listing && conv.listing.title) || "وحدة") + '</b>' +
+      '<span style="font-size:13px;color:var(--mut)">' + esc((conv.listing && conv.listing.area) || "") + '</span></div>' +
+      banner +
+      '<div class="chatBody" id="chatBody"><div class="empty">بنحمّل الرسايل…</div></div>' +
+      '<form id="chatForm" class="chatForm"><input id="chatInput" maxlength="2000" placeholder="اكتب رسالتك…" autocomplete="off"><button class="btn p" type="submit">إرسال</button></form>';
+    var body = document.getElementById("chatBody");
+    var lastCount = -1;
+    function bubble(m) {
+      var mine = m.sender_id === me;
+      return '<div class="bub' + (mine ? " me" : "") + '">' + esc(m.body).replace(/\n/g, "<br>") + '<span>' + timeShort(m.created_at) + '</span></div>';
+    }
+    async function load(scroll) {
+      try {
+        var ms = await API.messages(current);
+        if (ms.length !== lastCount) {
+          lastCount = ms.length;
+          body.innerHTML = ms.length ? ms.map(bubble).join("") : '<div class="empty" style="margin:20px 0">مفيش رسايل لسه. ابدأ الكلام.</div>';
+          if (scroll !== false) body.scrollTop = body.scrollHeight;
+        }
+      } catch (e) { if (lastCount < 0) body.innerHTML = '<div class="empty">تعذر تحميل الرسايل: ' + esc(e.message) + '</div>'; }
+    }
+    await load();
+    document.getElementById("chatForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var input = document.getElementById("chatInput");
+      var text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      try { await API.sendMessage(current, text); await load(); }
+      catch (err) { alert("تعذر الإرسال: " + err.message); input.value = text; }
+    });
+    setInterval(function () { load(false); }, 5000);
+  }
+
   document.addEventListener("DOMContentLoaded", async function () {
     initNav();
     wireSite();
@@ -505,6 +584,7 @@
       else if (page === "login") await initLogin();
       else if (page === "add") await initAdd();
       else if (page === "mine") await initMine();
+      else if (page === "messages") await initMessages();
       else if (page === "detail" || (page === "properties.html" && isDetail)) await initDetail();
       else if (page === "listings" || page === "properties.html") await initListings();
     } catch (e) { console.error(e); }

@@ -7,7 +7,7 @@
 <meta name="description" content="فاتورة نسبة الموقع على صفقة بيع - قابلة للطباعة أو الحفظ كـ PDF.">
 <meta name="theme-color" content="#0d2b47">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/css/style.css?v=20261208b">
+<link rel="stylesheet" href="assets/css/style.css?v=20261208c">
 <meta property="og:title" content="فاتورة نسبة الموقع | الواحة للعقارات">
 <meta property="og:description" content="فاتورة نسبة الموقع على صفقة بيع - قابلة للطباعة أو الحفظ كـ PDF.">
 <meta property="og:type" content="website">
@@ -55,6 +55,23 @@
   var money = function (n) { return new Intl.NumberFormat("en-US").format(Math.round(Number(n) || 0)); };
   var st = d.status === "paid" ? "مدفوعة" : d.status === "waived" ? "معفاة" : "غير مدفوعة";
   var stColor = d.status === "paid" ? "#1f7a4d" : d.status === "waived" ? "#6b7280" : "#a35b00";
+  var pay = {};
+  try { pay = await window.API.getPaymentSettings(); } catch (e) {}
+  var payBox = "";
+  if (d.status === "unpaid") {
+    payBox = '<div class="card no-print" style="margin-top:16px">' +
+      '<h3 style="margin-bottom:8px">السداد</h3>' +
+      '<div class="inv-row"><span>فودافون كاش</span><b dir="ltr">' + (pay.vf_cash || "—") + '</b></div>' +
+      '<div class="inv-row"><span>إنستاباي</span><b dir="ltr">' + (pay.instapay || "—") + '</b></div>' +
+      '<div class="note" style="margin:10px 0">حوّل ' + money(d.commission_amount) + ' ج.م على أحد الرقمين، وبعدها ارفع صورة التحويل. بيانات التواصل بتتفتح للطرفين بعد ما الإدارة تتأكد من التحويل.</div>' +
+      '<input type="file" id="proofFile" accept="image/*" style="display:none">' +
+      '<button class="btn p sm" id="proofBtn">بعثت التحويل - ارفع صورة</button>' +
+      '<span id="proofMsg" style="margin-inline-start:10px;font-size:13px"></span>' +
+      (d.proof_url ? '<div style="margin-top:10px;font-size:13px">صورة التحويل المرفوعة: <a href="' + d.proof_url + '" target="_blank">اعرضها</a></div>' : '') +
+    '</div>';
+  } else if (d.proof_url) {
+    payBox = '<div class="card no-print" style="margin-top:16px"><div class="inv-row"><span>صورة التحويل</span><b><a href="' + d.proof_url + '" target="_blank">اعرضها</a></b></div></div>';
+  }
   box.innerHTML =
     '<div class="invoice">' +
       '<div class="inv-head"><div><b data-site="brand">الواحة للعقارات</b><div style="font-size:13px;color:var(--mut)">فاتورة نسبة الموقع على صفقة</div></div>' +
@@ -68,8 +85,24 @@
       '<div class="inv-row"><span>نسبة الموقع</span><b>' + d.commission_rate + '%</b></div>' +
       '<div class="inv-total"><span>المبلغ المستحق</span><span>' + money(d.commission_amount) + ' ج.م</span></div>' +
       (d.status === "paid" && d.paid_at ? '<div class="inv-note">تم السداد بتاريخ ' + new Date(d.paid_at).toLocaleDateString("ar-EG") + '.</div>' : '') +
-      '<div class="inv-note">دي فاتورة إلكترونية صادرة من الموقع عن صفقة تم تسجيلها. السداد بيتم بالاتفاق مع إدارة الموقع (تحويل بنكي أو محفظة إلكترونية)، ومفيش أي خصم تلقائي.</div>' +
-    '</div>';
+      '<div class="inv-note">دي فاتورة إلكترونية صادرة من الموقع عن صفقة تم تسجيلها. السداد بيتم بالاتفاق مع إدارة الموقع (فودافون كاش أو إنستاباي)، ومفيش أي خصم تلقائي.</div>' +
+    '</div>' + payBox;
+  var pb = document.getElementById("proofBtn");
+  if (pb) {
+    var fi = document.getElementById("proofFile");
+    pb.addEventListener("click", function () { fi.click(); });
+    fi.addEventListener("change", async function () {
+      var f = fi.files && fi.files[0];
+      if (!f) return;
+      var msg = document.getElementById("proofMsg");
+      pb.disabled = true; msg.textContent = "بنرفع الصورة…";
+      try {
+        var url = await window.API.uploadProof(f);
+        await window.API.submitProof(d.id, url);
+        msg.textContent = "وصلت. الإدارة هتتأكد من التحويل.";
+      } catch (e) { msg.textContent = "تعذر الرفع: " + e.message; pb.disabled = false; }
+    });
+  }
 })();
 </script>
 <footer><div class="wrap">
@@ -95,9 +128,9 @@
   <div class="bottom"><span>© <span id="year">2026</span> <span data-site="brand">الواحة للعقارات</span> - جميع الحقوق محفوظة</span><span>الموقع للعرض التجريبي · الصور توضيحية</span></div>
 </div></footer>
 <a class="float" data-wa href="#" data-wa-text="السلام عليكم، عايز أستفسر عن وحدة عقارية.">واتساب</a>
-<script src="assets/js/config.js?v=20261208b"></script>
-<script src="assets/js/api.js?v=20261208b"></script>
-<script src="assets/js/data.js?v=20261208b"></script>
-<script src="assets/js/app.js?v=20261208b"></script>
+<script src="assets/js/config.js?v=20261208c"></script>
+<script src="assets/js/api.js?v=20261208c"></script>
+<script src="assets/js/data.js?v=20261208c"></script>
+<script src="assets/js/app.js?v=20261208c"></script>
 </body>
 </html>

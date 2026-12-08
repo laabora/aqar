@@ -7,7 +7,7 @@
 <meta name="description" content="مراجعة الإعلانات قبل النشر ومتابعة فواتير الصفقات.">
 <meta name="theme-color" content="#0d2b47">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/css/style.css?v=20261208b">
+<link rel="stylesheet" href="assets/css/style.css?v=20261208c">
 <meta property="og:title" content="لوحة الإدارة | الواحة للعقارات">
 <meta property="og:description" content="مراجعة الإعلانات قبل النشر ومتابعة فواتير الصفقات.">
 <meta property="og:type" content="website">
@@ -40,6 +40,7 @@
       <a class="tab" href="#" data-pane="published">المنشورة</a>
       <a class="tab" href="#" data-pane="rejected">المرفوضة</a>
       <a class="tab" href="#" data-pane="deals">الفواتير</a>
+      <a class="tab" href="#" data-pane="chats">المحادثات</a>
     </div>
     <div id="adminBox"><div class="empty">بنحمّل…</div></div>
   </div>
@@ -64,7 +65,6 @@
         '<div style="flex:1;min-width:220px">' +
           '<h3 style="margin-bottom:4px">' + esc(p.title) + '</h3>' +
           '<div style="font-size:13.5px;color:var(--mut)">' + esc(p.area) + (p.city ? " - " + esc(p.city) : "") + ' · ' + esc(p.type) + ' · ' + esc(p.purpose) + ' · <b style="color:var(--navy)">' + money(p.price) + ' ج.م</b></div>' +
-          '<div style="font-size:13px;color:var(--mut);margin-top:4px">صاحب الإعلان: ' + esc(p.contact_name || "—") + ' · واتساب: ' + esc(p.contact_phone || "—") + '</div>' +
           (p.description ? '<p style="font-size:13.5px;color:#3c4a57;margin-top:6px">' + esc(p.description).slice(0, 220) + '</p>' : '') +
           (p.rejection_reason ? '<div class="note" style="margin-top:8px">سبب الرفض: ' + esc(p.rejection_reason) + '</div>' : '') +
           '<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">' +
@@ -78,6 +78,33 @@
   async function showPane(pane) {
     tabs(pane);
     box.innerHTML = '<div class="empty">بنحمّل…</div>';
+    if (pane === "chats") {
+      var convs = [];
+      try { convs = await window.API.allConversations(); } catch (e) { box.innerHTML = '<div class="empty">تعذر التحميل: ' + e.message + '</div>'; return; }
+      if (!convs.length) { box.innerHTML = '<div class="empty">مفيش محادثات لسه.</div>'; return; }
+      box.innerHTML = '<div class="card"><h3 style="margin-bottom:10px">كل المحادثات (' + convs.length + ')</h3>' +
+        convs.map(function (c) {
+          return '<div style="border-bottom:1px solid var(--line);padding:10px 0">' +
+            '<b>' + esc((c.listing && c.listing.title) || "وحدة") + '</b>' +
+            '<div style="font-size:13px;color:var(--mut)">آخر رسالة: ' + new Date(c.last_message_at).toLocaleString("ar-EG") + '</div>' +
+            '<button class="btn o sm" data-conv="' + c.id + '" style="margin-top:6px">اعرض الرسايل</button>' +
+            '<div class="msgs" id="cm-' + c.id + '"></div></div>';
+        }).join("") + '</div>';
+      box.querySelectorAll("[data-conv]").forEach(function (b) {
+        b.addEventListener("click", async function () {
+          var holder = document.getElementById("cm-" + b.getAttribute("data-conv"));
+          b.disabled = true;
+          try {
+            var ms = await window.API.messages(b.getAttribute("data-conv"));
+            holder.innerHTML = ms.length ? ms.map(function (m) {
+              return '<div class="bub">' + esc(m.body) + '<span>' + new Date(m.created_at).toLocaleString("ar-EG") + '</span></div>';
+            }).join("") : '<div style="color:var(--mut);font-size:13px">مفيش رسايل.</div>';
+          } catch (e) { holder.textContent = "تعذر التحميل: " + e.message; }
+          b.disabled = false;
+        });
+      });
+      return;
+    }
     if (pane === "deals") {
       var deals = [];
       try { deals = await window.API.allDeals(); } catch (e) { box.innerHTML = '<div class="empty">تعذر التحميل: ' + e.message + '</div>'; return; }
@@ -160,9 +187,9 @@
   <div class="bottom"><span>© <span id="year">2026</span> <span data-site="brand">الواحة للعقارات</span> - جميع الحقوق محفوظة</span><span>الموقع للعرض التجريبي · الصور توضيحية</span></div>
 </div></footer>
 <a class="float" data-wa href="#" data-wa-text="السلام عليكم، عايز أستفسر عن وحدة عقارية.">واتساب</a>
-<script src="assets/js/config.js?v=20261208b"></script>
-<script src="assets/js/api.js?v=20261208b"></script>
-<script src="assets/js/data.js?v=20261208b"></script>
-<script src="assets/js/app.js?v=20261208b"></script>
+<script src="assets/js/config.js?v=20261208c"></script>
+<script src="assets/js/api.js?v=20261208c"></script>
+<script src="assets/js/data.js?v=20261208c"></script>
+<script src="assets/js/app.js?v=20261208c"></script>
 </body>
 </html>

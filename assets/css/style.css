@@ -177,3 +177,21 @@ footer .bottom{border-top:1px solid #1b344b;margin-top:24px;padding-top:16px;fon
 .inv-total{display:flex;justify-content:space-between;gap:10px;margin-top:14px;padding:14px;background:#f6f4ef;border-radius:12px;font-weight:800;font-size:18px;color:var(--navy)}
 .inv-note{font-size:13px;color:var(--mut);margin-top:14px}
 @media print{.demo,header,footer,.float,.no-print{display:none!important}body{background:#fff}.invoice{border:0;padding:0;max-width:none;margin:0}}
+
+/* ===== شات ===== */
+.msgGrid{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+@media(max-width:820px){.msgGrid{grid-template-columns:1fr}}
+.convList{display:flex;flex-direction:column;gap:8px;max-height:70vh;overflow:auto}
+.conv{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink)}
+.conv.on{border-color:var(--navy);box-shadow:0 0 0 2px rgba(13,43,71,.08)}
+.conv b{color:var(--navy);font-size:14.5px}
+.conv span{font-size:13px;color:var(--mut)}
+.chatPane{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;min-height:60vh}
+.chatHead{display:flex;flex-direction:column;gap:2px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px}
+.chatBody{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px;max-height:52vh}
+.bub{max-width:78%;background:#f2f5f8;border-radius:12px;padding:8px 12px;font-size:14.5px;line-height:1.7;align-self:flex-start;color:var(--ink)}
+.bub.me{background:var(--navy);color:#fff;align-self:flex-end}
+.bub span{display:block;font-size:11px;opacity:.7;margin-top:4px}
+.chatForm{display:flex;gap:8px;margin-top:10px}
+.chatForm input{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:inherit;font-size:14.5px}
+.msgs{margin-top:8px;display:flex;flex-direction:column;gap:6px}
