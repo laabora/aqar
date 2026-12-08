@@ -420,6 +420,35 @@
     var me = uid(); if (!me) return [];
     return await rest("conversations?select=*,listing:listings(title,area,price,images)&or=(seller_id.eq." + me + ",buyer_id.eq." + me + ")&order=last_message_at.desc&limit=100");
   };
+  window.API.saveSearch = async function (q) {
+    var me = uid(); if (!me) throw new Error("signin required");
+    var body = {
+      user_id: me, area: q.area || null, purpose: q.purpose || null, type: q.type || null,
+      min_price: q.minPrice || null, max_price: q.maxPrice || null,
+      min_size: q.minSize || null, beds: q.beds ? Number(q.beds) : null
+    };
+    var rows = await rest("saved_searches", { method: "POST", body: body, headers: { Prefer: "return=representation" } });
+    return rows && rows[0];
+  };
+  window.API.mySearches = async function () {
+    var me = uid(); if (!me) return [];
+    return await rest("saved_searches?user_id=eq." + me + "&order=created_at.desc");
+  };
+  window.API.deleteSearch = async function (id) {
+    return await rest("saved_searches?id=eq." + encodeURIComponent(id), { method: "DELETE" });
+  };
+  window.API.myNotifications = async function () {
+    var me = uid(); if (!me) return [];
+    return await rest("notifications?user_id=eq." + me + "&order=created_at.desc&limit=50");
+  };
+  window.API.unreadCount = async function () {
+    var me = uid(); if (!me) return 0;
+    try { var rows = await rest("notifications?user_id=eq." + me + "&read_at=is.null&select=id"); return (rows || []).length; } catch (e) { return 0; }
+  };
+  window.API.markNotificationsRead = async function () {
+    var me = uid(); if (!me) return;
+    try { await rest("notifications?user_id=eq." + me + "&read_at=is.null", { method: "PATCH", body: { read_at: new Date().toISOString() } }); } catch (e) {}
+  };
   window.API.trackView = async function (id) {
     try { return await rest("rpc/track_view", { method: "POST", body: { lid: id } }); } catch (e) { return 0; }
   };

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="الواحة للعقارات">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="assets/css/style.css?v=20261209a">
+<link rel="stylesheet" href="assets/css/style.css?v=20261209b">
 <meta property="og:title" content="الوحدات المتاحة | الواحة للعقارات">
 <meta property="og:description" content="كل الوحدات المتاحة للبيع والإيجار: شقق، فيلات، تاون هاوس، مكاتب، محلات، شاليهات وأراضي. فلتر بالسعر والمنطقة وعدد الغرف.">
 <meta property="og:type" content="website">
@@ -63,7 +63,10 @@
         <div class="field"><label for="fFurnished">الفرش</label><select id="fFurnished"><option value="">الكل</option><option value="1">مفروشة</option><option value="0">فاضية</option></select></div>
       </div>
       <div class="row2">
-        <div class="count" id="count"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div class="count" id="count"></div>
+          <button class="btn o sm" id="saveSearchBtn" type="button">🔔 احفظ البحث ده</button>
+        </div>
         <div class="field" style="min-width:200px"><label for="fSort">الترتيب</label>
           <select id="fSort"><option value="new">الأحدث</option><option value="price-asc">الأقل سعرًا</option><option value="price-desc">الأعلى سعرًا</option><option value="size">الأكبر مساحة</option></select></div>
       </div>
@@ -88,7 +91,7 @@
       <a href="index.html">الرئيسية</a><a href="properties.html">كل الوحدات</a><a href="services.html">خدماتنا</a><a href="about.html">عن الشركة</a>
     </div>
     <div><h4>روابط</h4>
-      <a href="articles/index.html">مقالات عقارية</a><a href="estimate.html">قدّر سعر وحدتك</a><a href="contact.html">تواصل معنا</a><a href="properties.html?purpose=بيع">وحدات للبيع</a><a href="properties.html?purpose=إيجار">وحدات للإيجار</a>
+      <a href="articles/index.html">مقالات عقارية</a><a href="estimate.html">قدّر سعر وحدتك</a><a href="alerts.html">تنبيهاتي</a><a href="contact.html">تواصل معنا</a><a href="properties.html?purpose=بيع">وحدات للبيع</a><a href="properties.html?purpose=إيجار">وحدات للإيجار</a>
     </div>
     <div><h4>تواصل</h4>
       <a data-site="phone" href="#"></a>
@@ -99,9 +102,9 @@
   </div>
   <div class="bottom"><span>© <span id="year">2026</span> <span data-site="brand">الواحة للعقارات</span> - جميع الحقوق محفوظة</span></div>
 </div></footer>
-<script src="assets/js/config.js?v=20261209a"></script>
-<script src="assets/js/api.js?v=20261209a"></script>
-<script src="assets/js/data.js?v=20261209a"></script>
-<script src="assets/js/app.js?v=20261209a"></script>
+<script src="assets/js/config.js?v=20261209b"></script>
+<script src="assets/js/api.js?v=20261209b"></script>
+<script src="assets/js/data.js?v=20261209b"></script>
+<script src="assets/js/app.js?v=20261209b"></script>
 </body>
 </html>

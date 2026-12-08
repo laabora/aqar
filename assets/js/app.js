@@ -60,6 +60,9 @@
     var y = document.getElementById("year");
     if (y) y.textContent = new Date().getFullYear();
   }
+  function alertsLink() {
+    return '<a class="btn o sm alerts-link" href="alerts.html">تنبيهاتي<span class="alerts-dot" style="display:none;color:#c2185b"> ●</span></a>';
+  }
   function favLink() {
     var n = favCountDrops();
     return '<a class="btn o sm" href="favorites.html">المفضلة' + (n ? ' <b style="color:#c2185b">●</b>' : '') + '</a>';
@@ -71,11 +74,17 @@
     if (s) { API.touchPresence(); }
     var html;
     if (s) {
-      html = favLink() + '<a class="btn o sm" href="messages.html">رسايلي</a><a class="btn o sm" href="my-listings.html">وحداتي</a><a class="btn p sm" href="add-listing.html">أضف وحدتك</a>';
+      html = favLink() + alertsLink() + '<a class="btn o sm" href="messages.html">رسايلي</a><a class="btn o sm" href="my-listings.html">وحداتي</a><a class="btn p sm" href="add-listing.html">أضف وحدتك</a>';
     } else {
       html = favLink() + '<a class="btn o sm" href="login.html">دخول</a><a class="btn g sm" href="login.html?mode=signup">أضف وحدتك</a>';
     }
     slot.innerHTML = html;
+    if (s) {
+      API.unreadCount().then(function (n) {
+        if (!n) return;
+        document.querySelectorAll(".alerts-dot").forEach(function (d) { d.style.display = "inline"; });
+      });
+    }
     var mnav = document.querySelector(".mnav");
     if (mnav) {
       var acc = mnav.querySelector(".mnav-account");
@@ -255,6 +264,24 @@
       });
       return { items: list, total: list.length };
     }
+    var saveBtn = document.getElementById("saveSearchBtn");
+    if (saveBtn) saveBtn.addEventListener("click", async function () {
+      var s = null;
+      try { s = await API.Auth.current(); } catch (e) {}
+      if (!s) { window.location.href = "login.html?next=" + encodeURIComponent("properties.html" + window.location.search); return; }
+      var b = budgetRange(state.budget);
+      saveBtn.disabled = true;
+      saveBtn.textContent = "بنحفظ…";
+      try {
+        await API.saveSearch({ area: state.area, purpose: state.purpose, type: state.type, beds: state.beds, minPrice: b.minPrice, maxPrice: b.maxPrice });
+        saveBtn.textContent = "✓ اتحفظ — هتلاقيه في تنبيهاتي";
+        saveBtn.classList.remove("o");
+      } catch (e) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "🔔 احفظ البحث ده";
+      }
+    });
+
     async function apply() {
       document.querySelectorAll("[data-purpose]").forEach(function (b) {
         b.classList.toggle("on", b.getAttribute("data-purpose") === state.purpose);
@@ -889,6 +916,54 @@
     });
   }
 
+  /* ---------------- alerts page ---------------- */
+  function searchSummary(q) {
+    var bits = [];
+    if (q.area) bits.push(q.area);
+    if (q.purpose) bits.push(q.purpose);
+    if (q.type) bits.push(q.type);
+    if (q.min_price || q.max_price) bits.push("من " + money(q.min_price || 0) + " لـ " + money(q.max_price || 0) + " ج.م");
+    if (q.min_size) bits.push("من " + q.min_size + " م²");
+    if (q.beds) bits.push(q.beds + " غرف أو أكتر");
+    return bits.length ? bits.join(" · ") : "أي وحدة جديدة على الموقع";
+  }
+  async function initAlerts() {
+    var box = document.getElementById("alertsBox");
+    if (!box) return;
+    var s = null;
+    try { s = await API.Auth.current(); } catch (e) {}
+    if (!s) {
+      box.innerHTML = '<div class="empty">لازم تدخل بحسابك عشان تشوف تنبيهاتك.<br><a class="btn p" style="margin-top:12px" href="login.html?next=alerts.html">دخول / تسجيل</a></div>';
+      return;
+    }
+    var notes = [], searches = [];
+    try { notes = await API.myNotifications(); } catch (e) {}
+    try { searches = await API.mySearches(); } catch (e) {}
+    var searchHtml = '<div class="card" style="margin-bottom:18px"><h3 style="margin-bottom:10px">عمليات بحث محفوظة (' + searches.length + ')</h3>' +
+      (searches.length ? searches.map(function (q) {
+        return '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:9px 0">' +
+          '<div style="font-size:14px">' + esc(searchSummary(q)) + '<div style="font-size:12px;color:var(--mut)">' + new Date(q.created_at).toLocaleDateString("ar-EG") + '</div></div>' +
+          '<button class="btn o sm" data-dels="' + q.id + '">مسح</button></div>';
+      }).join("") : '<p style="color:var(--mut)">مفيش بحث محفوظ. من صفحة الوحدات اختار الفلتر اللي يناسبك ودوس «احفظ البحث ده».</p>') +
+      '<a class="btn o sm" href="properties.html" style="margin-top:10px">اتفرج على الوحدات</a></div>';
+    var unread = notes.filter(function (n) { return !n.read_at; }).length;
+    var notesHtml = '<div class="card"><h3 style="margin-bottom:10px">وحدات جديدة طابقت بحثك (' + notes.length + ')' + (unread ? ' <span class="bdg gold">' + unread + ' جديد</span>' : '') + '</h3>' +
+      (notes.length ? notes.map(function (n) {
+        return '<div style="border-bottom:1px solid var(--line);padding:10px 0">' +
+          '<a href="' + esc(n.link || "#") + '" style="font-weight:700;color:var(--navy)">' + esc(n.title) + '</a>' +
+          '<div style="font-size:13.5px;color:#3c4a57">' + esc(n.body || "") + '</div>' +
+          '<div style="font-size:12px;color:var(--mut)">' + agoText(n.created_at) + (n.read_at ? "" : ' · <b style="color:#c2185b">جديد</b>') + '</div></div>';
+      }).join("") : '<p style="color:var(--mut)">لسه مفيش تنبيهات. أول ما تنزل وحدة تطابق بحث محفوظ، هتلاقيها هنا.</p>') + '</div>';
+    box.innerHTML = searchHtml + notesHtml;
+    box.querySelectorAll("[data-dels]").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        b.disabled = true;
+        try { await API.deleteSearch(b.getAttribute("data-dels")); initAlerts(); } catch (e) { b.disabled = false; }
+      });
+    });
+    API.markNotificationsRead();
+  }
+
   document.addEventListener("DOMContentLoaded", async function () {
     initNav();
     wireSite();
@@ -901,6 +976,7 @@
       else if (page === "mine") await initMine();
       else if (page === "messages") await initMessages();
       else if (page === "favorites") await initFavorites();
+      else if (page === "alerts") await initAlerts();
       else if (page === "detail" || (page === "properties.html" && isDetail)) await initDetail();
       else if (page === "listings" || page === "properties.html") await initListings();
     } catch (e) { console.error(e); }
