@@ -475,13 +475,48 @@
           '<div class="saleForm" id="sf-' + esc(p.id) + '" style="display:none"></div></div>';
       }).join("") + '</div>';
     }
-    box.innerHTML = summary + dealsHtml + listHtml;
+    var offersHtml = "";
+    try {
+      var offs = await API.myOffersAsSeller();
+      var pend = offs.filter(function (o) { return o.status === "pending"; });
+      if (pend.length) {
+        offersHtml = '<div class="card" style="margin-bottom:22px"><h3 style="margin-bottom:10px">عروض أسعار وصلتك (' + pend.length + ')</h3>' +
+          pend.map(function (o) {
+            return '<div style="border-bottom:1px solid var(--line);padding:10px 0">' +
+              '<b>' + esc((o.listing && o.listing.title) || "وحدة") + '</b>' +
+              '<div style="font-size:14px;margin-top:2px">العرض: <b style="color:var(--navy)">' + money(o.amount) + ' ج.م</b></div>' +
+              (o.message ? '<div style="font-size:13px;color:var(--mut)">' + esc(o.message) + '</div>' : '') +
+              '<div style="display:flex;gap:6px;margin-top:6px">' +
+                '<button class="btn g sm" data-acc="' + o.id + '">اقبل العرض</button>' +
+                '<button class="btn o sm" data-rej="' + o.id + '">رفض</button></div></div>';
+          }).join("") + '</div>';
+      }
+    } catch (e) { console.warn(e.message); }
+    box.innerHTML = summary + offersHtml + dealsHtml + listHtml;
 
     box.querySelectorAll("[data-pay]").forEach(function (b) {
       b.addEventListener("click", async function () {
         b.disabled = true;
         try { await API.updateDeal(b.getAttribute("data-pay"), { status: "paid" }); initMine(); }
         catch (e) { alert("تعذر التحديث: " + e.message); b.disabled = false; }
+      });
+    });
+    box.querySelectorAll("[data-acc]").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        if (!confirm("لو قبلت العرض، هتتسجل صفقة وتتفتح فاتورة عمولة الموقع. متأكد؟")) return;
+        b.disabled = true; b.textContent = "بنقبل…";
+        try {
+          var d = await API.acceptOffer(b.getAttribute("data-acc"));
+          if (d && d.id) window.location.href = "invoice.html?id=" + encodeURIComponent(d.id);
+          else initMine();
+        } catch (e) { alert("تعذر قبول العرض: " + e.message); b.disabled = false; b.textContent = "اقبل العرض"; }
+      });
+    });
+    box.querySelectorAll("[data-rej]").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        b.disabled = true;
+        try { await API.rejectOffer(b.getAttribute("data-rej")); initMine(); }
+        catch (e) { alert("تعذر الرفض: " + e.message); b.disabled = false; }
       });
     });
     box.querySelectorAll("[data-renew]").forEach(function (b) {
