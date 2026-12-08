@@ -2,6 +2,7 @@
 (function () {
   var E = {
     /* ---- shared labels ---- */
+    "6 أكتوبر": "6 October", "الطريق الصحراوي - الجيزة": "Desert Road - Giza", "Cairo": "Cairo",
     "القاهرة": "Cairo", "الجيزة": "Giza", "الإسكندرية": "Alexandria", "القاهرة الجديدة": "New Cairo",
     "التجمع الخامس": "Fifth Settlement", "الشيخ زايد": "Sheikh Zayed", "مدينتي": "Madinaty",
     "المعادي": "Maadi", "مدينة نصر": "Nasr City", "الدقي": "Dokki", "سموحة": "Smouha",

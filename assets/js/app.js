@@ -120,7 +120,7 @@
     var out = [];
     if (p.beds) out.push("<span><i>◼</i>" + p.beds + (enMode() ? (Number(p.beds) > 1 ? " bedrooms" : " bedroom") : " غرف") + "</span>");
     if (p.baths) out.push("<span><i>◼</i>" + p.baths + (enMode() ? " bathrooms" : " حمام") + "</span>");
-    if (p.size) out.push("<span><i>◼</i>" + p.size + " م²</span>");
+    if (p.size) out.push("<span><i>◼</i>" + p.size + (enMode() ? " m²" : " م²") + "</span>");
     if (p.delivery) out.push("<span><i>◼</i>" + esc(p.delivery) + "</span>");
     return out.join("");
   }
@@ -414,7 +414,7 @@
       if (grid) grid.innerHTML = res.items.map(cardHtml).join("");
       lastItems = res.items;
       if (mapOn && LISTMAP) mapDraw(LISTMAP, res.items);
-      if (countEl) countEl.textContent = res.items.length ? ("النتائج: " + res.total + " وحدة") : "";
+      if (countEl) countEl.textContent = res.items.length ? (enMode() ? ("Results: " + res.total + (Number(res.total) === 1 ? " property" : " properties")) : ("النتائج: " + res.total + " وحدة")) : "";
       if (empty) empty.style.display = res.items.length ? "none" : "block";
       var note = document.getElementById("demoNote");
       if (note) note.style.display = usedDemo && !API.enabled ? "block" : "none";
@@ -462,7 +462,7 @@
       '</div>';
     }
     var kv = [];
-    if (p.size) kv.push(["المساحة", p.size + " م²"]);
+    if (p.size) kv.push(["المساحة", p.size + (enMode() ? " m²" : " م²")]);
     if (p.delivery) kv.push(["التسليم", p.delivery]);
     if (p.finishing) kv.push(["التشطيب", p.finishing]);
     if (p.price_unit) kv.push(["نوع السعر", p.price_unit]);
@@ -1321,7 +1321,7 @@
     var rows = [
       ["السعر", function (p) { return priceText(p); }],
       ["المنطقة", function (p) { return esc(tArea(p.area)) + (p.city ? " - " + esc(tArea(p.city)) : ""); }],
-      ["المساحة", function (p) { return p.size ? p.size + " م²" : "—"; }],
+      ["المساحة", function (p) { return p.size ? p.size + (enMode() ? " m²" : " م²") : "—"; }],
       ["الغرف", function (p) { return p.beds || "—"; }],
       ["الحمامات", function (p) { return p.baths || "—"; }],
       ["التشطيب", function (p) { return p.finishing ? esc(p.finishing) : "—"; }],
@@ -1359,7 +1359,7 @@
     if (q.purpose) bits.push(q.purpose);
     if (q.type) bits.push(q.type);
     if (q.min_price || q.max_price) bits.push("من " + money(q.min_price || 0) + " لـ " + money(q.max_price || 0) + " ج.م");
-    if (q.min_size) bits.push("من " + q.min_size + " م²");
+    if (q.min_size) bits.push((enMode() ? "from " : "من ") + q.min_size + (enMode() ? " m²" : " م²"));
     if (q.beds) bits.push(q.beds + (enMode() ? " bedrooms or more" : " غرف أو أكتر"));
     return bits.length ? bits.join(" · ") : "أي وحدة جديدة على الموقع";
   }
