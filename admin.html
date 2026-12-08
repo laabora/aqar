@@ -7,7 +7,7 @@
 <meta name="description" content="مراجعة الإعلانات قبل النشر ومتابعة فواتير الصفقات.">
 <meta name="theme-color" content="#0d2b47">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/css/style.css?v=20261208s">
+<link rel="stylesheet" href="assets/css/style.css?v=20261208t">
 <meta property="og:title" content="لوحة الإدارة | الواحة للعقارات">
 <meta property="og:description" content="مراجعة الإعلانات قبل النشر ومتابعة فواتير الصفقات.">
 <meta property="og:type" content="website">
@@ -57,13 +57,13 @@
     return;
   }
   function tabs(pane) { document.querySelectorAll("[data-pane]").forEach(function (t) { t.classList.toggle("on", t.getAttribute("data-pane") === pane); }); }
-  function listingCard(p, mode) {
+  function listingCard(p, mode, counts) {
     return '<div class="card" style="margin-bottom:12px">' +
       '<div style="display:flex;gap:14px;flex-wrap:wrap">' +
         '<img src="' + esc((p.images && p.images[0]) || "assets/img/facade.jpg") + '" alt="" style="width:150px;height:110px;object-fit:cover;border-radius:10px">' +
         '<div style="flex:1;min-width:220px">' +
           '<h3 style="margin-bottom:4px">' + esc(p.title) + '</h3>' +
-          '<div style="font-size:13.5px;color:var(--mut)">' + esc(p.area) + (p.city ? " - " + esc(p.city) : "") + ' · ' + esc(p.type) + ' · ' + esc(p.purpose) + ' · <b style="color:var(--navy)">' + money(p.price) + ' ج.م</b></div>' +
+          '<div style="font-size:13.5px;color:var(--mut)">' + esc(p.area) + (p.city ? " - " + esc(p.city) : "") + ' · ' + esc(p.type) + ' · ' + esc(p.purpose) + ' · <b style="color:var(--navy)">' + money(p.price) + ' ج.م</b>' + (counts && counts[p.id] ? ' · 👁 ' + counts[p.id].views + ' مشاهدة' : '') + '</div>' +
           (p.description ? '<p style="font-size:13.5px;color:#3c4a57;margin-top:6px">' + esc(p.description).slice(0, 220) + '</p>' : '') +
           (p.rejection_reason ? '<div class="note" style="margin-top:8px">سبب الرفض: ' + esc(p.rejection_reason) + '</div>' : '') +
           '<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">' +
@@ -133,7 +133,9 @@
       box.innerHTML = '<div class="empty">' + (pane === "pending" ? "مفيش إعلانات مستنية مراجعة." : "مفيش إعلانات في القسم ده.") + '</div>';
       return;
     }
-    box.innerHTML = items.map(function (p) { return listingCard(p, pane); }).join("");
+    var counts = {};
+    try { counts = await window.API.viewCounts(items.map(function (p) { return p.id; }).filter(function (i) { return /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(i); })); } catch (e) {}
+    box.innerHTML = items.map(function (p) { return listingCard(p, pane, counts); }).join("");
     box.querySelectorAll("[data-ok]").forEach(function (b) {
       b.addEventListener("click", async function () {
         b.disabled = true;
@@ -202,9 +204,9 @@
   </div>
   <div class="bottom"><span>© <span id="year">2026</span> <span data-site="brand">الواحة للعقارات</span> - جميع الحقوق محفوظة</span></div>
 </div></footer>
-<script src="assets/js/config.js?v=20261208s"></script>
-<script src="assets/js/api.js?v=20261208s"></script>
-<script src="assets/js/data.js?v=20261208s"></script>
-<script src="assets/js/app.js?v=20261208s"></script>
+<script src="assets/js/config.js?v=20261208t"></script>
+<script src="assets/js/api.js?v=20261208t"></script>
+<script src="assets/js/data.js?v=20261208t"></script>
+<script src="assets/js/app.js?v=20261208t"></script>
 </body>
 </html>

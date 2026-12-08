@@ -4,6 +4,20 @@
   var API = window.API || {};
 
   function money(n) { return new Intl.NumberFormat("en-US").format(Math.round(Number(n) || 0)); }
+  function agoText(iso) {
+    if (!iso) return "";
+    var d = new Date(iso), diff = Date.now() - d.getTime();
+    if (isNaN(diff)) return "";
+    var m = Math.floor(diff / 60000);
+    if (m < 1) return "دلوقتي";
+    if (m < 60) return "قبل " + m + " دقيقة";
+    var h = Math.floor(m / 60);
+    if (h < 24) return "قبل " + h + " ساعة";
+    var dd = Math.floor(h / 24);
+    if (dd === 1) return "امبارح";
+    if (dd < 30) return "قبل " + dd + " يوم";
+    return "من " + d.toLocaleDateString("ar-EG");
+  }
   function priceText(p) {
     var unit = p.price_unit ? " / " + p.price_unit : "";
     return money(p.price) + " ج.م" + unit;
@@ -54,6 +68,7 @@
     var slot = document.getElementById("authSlot");
     if (!slot || !API.Auth) return null;
     var s = await API.Auth.current();
+    if (s) { API.touchPresence(); }
     if (s) {
       slot.innerHTML = favLink() + '<a class="btn o sm" href="messages.html">رسايلي</a><a class="btn o sm" href="my-listings.html">وحداتي</a><a class="btn p sm" href="add-listing.html">أضف وحدتك</a>';
     } else {
@@ -309,7 +324,8 @@
         '<div style="color:var(--mut);font-size:14px">📍 ' + esc(p.area) + (p.city ? " - " + esc(p.city) : "") + '</div>' +
         '<div class="price">' + priceText(p) + '</div>' +
         (favDropped(p) ? '<div class="note" style="margin:8px 0;background:#fdecf2;border-color:#f7c6d8">السعر نزل من ' + money(favAll()[p.id].price) + ' ج.م لـ ' + money(p.price) + ' ج.م من وقت ما ضفتها للمفضلة.</div>' : '') +
-        '<div class="ref">' + esc(p.purpose) + ' · ' + esc(p.type) + (p.verified ? ' · <span style="color:#1f7a4d;font-weight:700">موثّق ✓</span>' : '') + '</div>' +
+        '<div class="ref">' + esc(p.purpose) + ' · ' + esc(p.type) + (p.verified ? ' · <span style="color:#1f7a4d;font-weight:700">موثّق ✓</span>' : '') + ' <span id="viewCount" style="color:var(--mut)"></span></div>' +
+        '<div id="sellerSeen" style="font-size:13px;color:var(--mut);margin-top:2px"></div>' +
         '<div class="facts">' + facts.map(function (f) { return "<span>" + esc(f) + "</span>"; }).join("") + '</div>' +
         '<div class="kv">' + kv.map(function (x) { return '<div><b>' + x[0] + '</b><span>' + esc(x[1]) + '</span></div>'; }).join("") + '</div>' +
         chatHtml + contactHtml +
@@ -322,6 +338,18 @@
         '<div class="hint">الكلام كله بينك وبين صاحب الوحدة بيمشي على الموقع. أرقام التواصل بتتفتح للطرفين بعد دفع عمولة الموقع (١٪) على الصفقة.</div></aside></div>' +
       '<section style="padding-top:34px"><div class="sec-head"><div><h2>وحدات تانية</h2><p class="sub">إعلانات قريبة من نفس المنطقة</p></div><a class="btn o sm" href="properties.html?area=' + encodeURIComponent(p.area) + '">كل وحدات ' + esc(p.area) + '</a></div><div class="grid g3" id="similar"></div></section>';
     var mainImg = document.getElementById("mainImg");
+    if (API.enabled && p.id && /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(p.id)) {
+      API.trackView(p.id).then(function (n) {
+        var el = document.getElementById("viewCount");
+        if (el && n) el.textContent = "· 👁 " + n + " مشاهدة";
+      });
+    }
+    if (API.enabled && p.user_id) {
+      API.sellerPublic(p.user_id).then(function (sp) {
+        var el = document.getElementById("sellerSeen");
+        if (el && sp && sp.last_seen_at) el.textContent = "صاحب الإعلان ظهر على الموقع " + agoText(sp.last_seen_at);
+      });
+    }
     root.querySelectorAll(".thumbs button").forEach(function (b) {
       b.addEventListener("click", function () {
         mainImg.src = b.getAttribute("data-src");
@@ -490,6 +518,8 @@
     var items = [], deals = [];
     try { items = await API.mine(); } catch (e) { box.innerHTML = '<div class="empty">تعذر تحميل إعلاناتك: ' + esc(e.message) + '</div>'; return; }
     try { deals = await API.myDeals(); } catch (e) { console.warn(e.message); }
+    var views = {};
+    try { views = await API.viewCounts(items.map(function (p) { return p.id; }).filter(function (i) { return /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(i); })); } catch (e) {}
 
     var totalSales = deals.reduce(function (a, d) { return a + Number(d.sale_price || 0); }, 0);
     var totalComm = deals.reduce(function (a, d) { return a + Number(d.commission_amount || 0); }, 0);
@@ -527,7 +557,9 @@
               ? '<div style="font-size:13px;color:var(--mut)">متبقي على انتهاء الإعلان: <b>' + daysLeft + ' يوم</b></div>'
               : '<div class="note" style="margin:0;font-size:13px">الإعلان انتهت مدته ومش ظاهر للزوار. <a href="#" data-renew="' + esc(p.id) + '" style="color:var(--navy);font-weight:700">جدّده ٣٠ يوم</a></div>')
           : '';
-        return '<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:6px;flex-wrap:wrap">' + stBadge + '</div>' + cardHtml(p) + rej +
+        var vs = views[p.id];
+        var stats = '<div style="font-size:13px;color:var(--mut)">👁 <b>' + (vs ? vs.views : 0) + '</b> مشاهدة' + (vs && vs.last ? ' · آخر مشاهدة ' + agoText(vs.last) : '') + '</div>';
+        return '<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:6px;flex-wrap:wrap">' + stBadge + '</div>' + cardHtml(p) + stats + rej +
           expiry + '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn g sm" style="flex:1" data-sold="' + esc(p.id) + '" data-title="' + esc(p.title) + '" data-price="' + esc(p.price) + '">تم البيع</button>' +
           '<button class="btn o sm" data-edit="' + esc(p.id) + '">تعديل السعر</button>' +
           '<button class="btn o sm" data-del="' + esc(p.id) + '">حذف</button></div>' +

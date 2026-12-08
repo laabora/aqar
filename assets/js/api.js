@@ -381,6 +381,24 @@
     var me = uid(); if (!me) return [];
     return await rest("conversations?select=*,listing:listings(title,area,price,images)&or=(seller_id.eq." + me + ",buyer_id.eq." + me + ")&order=last_message_at.desc&limit=100");
   };
+  window.API.trackView = async function (id) {
+    try { return await rest("rpc/track_view", { method: "POST", body: { lid: id } }); } catch (e) { return 0; }
+  };
+  window.API.viewCounts = async function (ids) {
+    if (!ids || !ids.length) return {};
+    try {
+      var rows = await rest("rpc/listing_view_counts", { method: "POST", body: { lids: ids } });
+      var out = {};
+      (rows || []).forEach(function (r) { out[r.listing_id] = { views: Number(r.views) || 0, last: r.last_view_at || null }; });
+      return out;
+    } catch (e) { return {}; }
+  };
+  window.API.touchPresence = async function () {
+    try { await rest("rpc/touch_presence", { method: "POST", body: {} }); } catch (e) {}
+  };
+  window.API.sellerPublic = async function (uidv) {
+    try { var rows = await rest("rpc/seller_public", { method: "POST", body: { p_uid: uidv } }); return (rows && rows[0]) || null; } catch (e) { return null; }
+  };
   window.API.updateListing = async function (id, patch) {
     var rows = await rest("listings?id=eq." + encodeURIComponent(id), { method: "PATCH", body: patch, headers: { Prefer: "return=representation" } });
     return rows && rows[0];
