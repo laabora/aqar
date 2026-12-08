@@ -16,7 +16,7 @@
   }
   function authHeaders(extra) {
     var s = session();
-    var h = { apikey: KEY, Authorization: "Bearer " + ((s && s.access_token) || KEY) };
+    var h = { apikey: KEY, "Content-Type": "application/json", Authorization: "Bearer " + ((s && s.access_token) || KEY) };
     if (extra) Object.keys(extra).forEach(function (k) { h[k] = extra[k]; });
     return h;
   }
@@ -190,7 +190,7 @@
     var path = s.user.id + "/" + Date.now() + "-" + rand + ".jpg";
     var r = await fetch(BASE + "/storage/v1/object/" + BUCKET + "/" + path, {
       method: "POST",
-      headers: { apikey: KEY, Authorization: "Bearer " + s.access_token, "Content-Type": "image/jpeg", "cache-control": "31536000" },
+      headers: { apikey: KEY, "Content-Type": "application/json", Authorization: "Bearer " + s.access_token, "Content-Type": "image/jpeg", "cache-control": "31536000" },
       body: blob
     });
     if (!r.ok) throw new Error("upload " + r.status + ": " + (await r.text()).slice(0, 200));
@@ -217,7 +217,7 @@
     return (s && s.access_token) || KEY;
   }
   function hdr(extra) {
-    var h = { apikey: KEY, Authorization: "Bearer " + token() };
+    var h = { apikey: KEY, "Content-Type": "application/json", Authorization: "Bearer " + token() };
     if (extra) Object.keys(extra).forEach(function (k) { h[k] = extra[k]; });
     return h;
   }
@@ -272,7 +272,7 @@
     var t = tok();
     var r = await fetch(BASE + "/rest/v1/" + path, {
       method: opts.method || "GET",
-      headers: Object.assign({ apikey: KEY, Authorization: "Bearer " + t.t }, opts.headers || {}),
+      headers: Object.assign({ apikey: KEY, "Content-Type": "application/json", Authorization: "Bearer " + t.t }, opts.headers || {}),
       body: opts.body ? JSON.stringify(opts.body) : undefined
     });
     var txt = await r.text();
@@ -310,7 +310,7 @@
     opts = opts || {};
     var r = await fetch(BASE + "/rest/v1/" + path, {
       method: opts.method || "GET",
-      headers: Object.assign({ apikey: KEY, Authorization: "Bearer " + tok() }, opts.headers || {}),
+      headers: Object.assign({ apikey: KEY, "Content-Type": "application/json", Authorization: "Bearer " + tok() }, opts.headers || {}),
       body: opts.body ? JSON.stringify(opts.body) : undefined
     });
     var t = await r.text();
@@ -342,7 +342,7 @@
     opts = opts || {};
     var r = await fetch(BASE + "/rest/v1/" + path, {
       method: opts.method || "GET",
-      headers: Object.assign({ apikey: KEY, Authorization: "Bearer " + tok() }, opts.headers || {}),
+      headers: Object.assign({ apikey: KEY, "Content-Type": "application/json", Authorization: "Bearer " + tok() }, opts.headers || {}),
       body: opts.body ? JSON.stringify(opts.body) : undefined
     });
     var t = await r.text();
@@ -391,7 +391,7 @@
     var path = me + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + ".jpg";
     var r = await fetch(BASE + "/storage/v1/object/transfer-proofs/" + path, {
       method: "POST",
-      headers: { apikey: KEY, Authorization: "Bearer " + tok(), "Content-Type": "image/jpeg" },
+      headers: { apikey: KEY, "Content-Type": "application/json", Authorization: "Bearer " + tok(), "Content-Type": "image/jpeg" },
       body: blob
     });
     if (!r.ok) throw new Error("upload " + r.status + ": " + (await r.text()).slice(0, 200));
