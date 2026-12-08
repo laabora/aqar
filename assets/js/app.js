@@ -20,18 +20,19 @@
     el._hide = setTimeout(function () { el.className = "sitettoast"; }, 4200);
   }
   window.toast = toast;
+  function enMode() { return document.documentElement.lang === "en"; }
   function arD(iso) {
     var d = iso instanceof Date ? iso : new Date(iso);
     if (!d || isNaN(d.getTime())) return "";
-    return d.toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Cairo" });
+    return d.toLocaleDateString(enMode() ? "en-GB" : "ar-EG", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Cairo" });
   }
   function arDT(iso) {
     var d = iso instanceof Date ? iso : new Date(iso);
     if (!d || isNaN(d.getTime())) return "";
-    return arD(d) + "، " + d.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Cairo" });
+    return arD(d) + (enMode() ? ", " : "، ") + d.toLocaleTimeString(enMode() ? "en-GB" : "ar-EG", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Cairo" });
   }
   window.arD = arD; window.arDT = arDT;
-  function arNum(n, frac) { try { return Number(n).toLocaleString("ar-EG", { minimumFractionDigits: frac || 0, maximumFractionDigits: frac || 0 }); } catch (e) { return String(n); } }
+  function arNum(n, frac) { try { return Number(n).toLocaleString(enMode() ? "en-GB" : "ar-EG", { minimumFractionDigits: frac || 0, maximumFractionDigits: frac || 0 }); } catch (e) { return String(n); } }
   window.arNum = arNum;
   function agoText(iso) {
     if (!iso) return "";
