@@ -68,7 +68,7 @@
     var href = "property.html?id=" + encodeURIComponent(p.id);
     return '<article class="pcard">' +
       '<a class="ph" href="' + href + '"><img src="' + esc(imgOf(p)) + '" alt="' + esc(p.title) + '" loading="lazy">' +
-      '<div class="badges"><span class="bdg gold">' + esc(p.purpose) + '</span><span class="bdg">' + esc(p.type) + '</span></div></a>' +
+      '<div class="badges"><span class="bdg gold">' + esc(p.purpose) + '</span><span class="bdg">' + esc(p.type) + '</span>' + (p.verified ? '<span class="bdg" style="background:#1f7a4d">موثّق ✓</span>' : '') + '</div></a>' +
       '<div class="body"><div class="price">' + priceText(p) + '</div>' +
       '<h3><a href="' + href + '">' + esc(p.title) + '</a></h3>' +
       '<div class="loc">📍 ' + esc(p.area) + (p.city ? " - " + esc(p.city) : "") + '</div>' +
@@ -121,12 +121,13 @@
     var state = {
       area: params.get("area") || "", purpose: params.get("purpose") || "",
       type: params.get("type") || "", budget: params.get("budget") || "",
-      beds: params.get("beds") || "", sort: params.get("sort") || "new"
+      beds: params.get("beds") || "", sort: params.get("sort") || "new",
+      furnished: params.get("furnished") || ""
     };
     var els = {
       area: document.getElementById("fArea"), type: document.getElementById("fType"),
       budget: document.getElementById("fBudget"), beds: document.getElementById("fBeds"),
-      sort: document.getElementById("fSort")
+      sort: document.getElementById("fSort"), furnished: document.getElementById("fFurnished")
     };
     var grid = document.getElementById("listings"), countEl = document.getElementById("count"), empty = document.getElementById("empty");
     var types = ["شقة", "فيلا", "تاون هاوس", "مكتب", "محل", "شاليه", "أرض", "عمارة", "مخزن"];
@@ -136,6 +137,7 @@
     if (els.budget) els.budget.value = state.budget;
     if (els.beds) els.beds.value = state.beds;
     if (els.sort) els.sort.value = state.sort;
+    if (els.furnished) els.furnished.value = state.furnished;
 
     document.querySelectorAll("[data-purpose]").forEach(function (b) {
       b.classList.toggle("on", b.getAttribute("data-purpose") === state.purpose);
@@ -250,7 +252,7 @@
         '<h1>' + esc(p.title) + '</h1>' +
         '<div style="color:var(--mut);font-size:14px">📍 ' + esc(p.area) + (p.city ? " - " + esc(p.city) : "") + '</div>' +
         '<div class="price">' + priceText(p) + '</div>' +
-        '<div class="ref">' + esc(p.purpose) + ' · ' + esc(p.type) + '</div>' +
+        '<div class="ref">' + esc(p.purpose) + ' · ' + esc(p.type) + (p.verified ? ' · <span style="color:#1f7a4d;font-weight:700">موثّق ✓</span>' : '') + '</div>' +
         '<div class="facts">' + facts.map(function (f) { return "<span>" + esc(f) + "</span>"; }).join("") + '</div>' +
         '<div class="kv">' + kv.map(function (x) { return '<div><b>' + x[0] + '</b><span>' + esc(x[1]) + '</span></div>'; }).join("") + '</div>' +
         chatHtml + contactHtml +

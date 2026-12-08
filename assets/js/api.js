@@ -103,6 +103,8 @@
     if (o.maxPrice) q.push("price=lte." + Number(o.maxPrice));
     if (o.minPrice) q.push("price=gte." + Number(o.minPrice));
     if (o.beds) q.push("beds=gte." + Number(o.beds));
+    if (o.furnished === "1") q.push("furnished=eq.true");
+    else if (o.furnished === "0") q.push("furnished=eq.false");
     var sort = o.sort || "new";
     if (sort === "price-asc") q.push("order=price.asc");
     else if (sort === "price-desc") q.push("order=price.desc");
@@ -378,6 +380,9 @@
   window.API.myConversations = async function () {
     var me = uid(); if (!me) return [];
     return await rest("conversations?select=*,listing:listings(title,area,price,images)&or=(seller_id.eq." + me + ",buyer_id.eq." + me + ")&order=last_message_at.desc&limit=100");
+  };
+  window.API.setVerified = async function (id, on) {
+    return await rest("listings?id=eq." + encodeURIComponent(id), { method: "PATCH", body: { verified: !!on }, headers: { Prefer: "return=representation" } });
   };
   window.API.getPaymentSettings = async function () {
     var rows = await rest("payment_settings?select=key,value");
