@@ -443,9 +443,17 @@
     var chatHtml = me
       ? '<button class="btn p" id="chatStart">شات مع صاحب الإعلان</button>'
       : '<a class="btn p" href="login.html?next=' + encodeURIComponent("property.html?id=" + p.id) + '">سجل دخول عشان تتكلم مع صاحب الإعلان</a>';
-    var contactHtml = (contact && contact.contact_phone)
-      ? '<a class="btn o" href="tel:' + esc(String(contact.contact_phone).replace(/\s/g, "")) + '">اتصال: ' + esc(contact.contact_phone) + '</a>'
-      : '';
+    var contactHtml = "";
+    if (contact && contact.contact_phone) {
+      var rawPhone = String(contact.contact_phone);
+      var waNum = rawPhone.replace(/[^0-9]/g, "");
+      if (waNum.indexOf("00") === 0) waNum = waNum.slice(2);
+      else if (waNum.charAt(0) === "0") waNum = "20" + waNum.slice(1);
+      contactHtml = '<div style="display:flex;gap:8px;margin-top:8px">' +
+        '<a class="btn o sm" style="flex:1" href="tel:' + esc(rawPhone.replace(/[^0-9+]/g, "")) + '">📞 اتصل: ' + esc(rawPhone) + '</a>' +
+        '<a class="btn p sm" style="flex:1" target="_blank" rel="noopener" href="https://wa.me/' + esc(waNum) + '?text=' + encodeURIComponent("السلام عليكم، بكلمك بخصوص " + p.title + " على " + (S.brand || "الموقع")) + '">واتساب صاحب الوحدة</a>' +
+      '</div>';
+    }
     var kv = [];
     if (p.size) kv.push(["المساحة", p.size + " م²"]);
     if (p.delivery) kv.push(["التسليم", p.delivery]);
