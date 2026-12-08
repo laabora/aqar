@@ -39,12 +39,12 @@
     if (isNaN(diff)) return "";
     var m = Math.floor(diff / 60000);
     if (m < 1) return "دلوقتي";
-    if (m < 60) return "قبل " + m + " دقيقة";
+    if (m < 60) return "قبل " + arNum(m) + " دقيقة";
     var h = Math.floor(m / 60);
-    if (h < 24) return "قبل " + h + " ساعة";
+    if (h < 24) return "قبل " + arNum(h) + " ساعة";
     var dd = Math.floor(h / 24);
     if (dd === 1) return "امبارح";
-    if (dd < 30) return "قبل " + dd + " يوم";
+    if (dd < 30) return "قبل " + arNum(dd) + " يوم";
     return "من " + arD(d);
   }
   function priceText(p) {
@@ -267,6 +267,32 @@
   }
 
   /* ---------------- listings ---------------- */
+  var LISTMAP = null;
+  function mapBase(el) {
+    if (!window.L) return null;
+    if (LISTMAP && LISTMAP.getContainer() === el) return LISTMAP;
+    if (LISTMAP) { try { LISTMAP.remove(); } catch (e) {} }
+    LISTMAP = L.map(el, { scrollWheelZoom: false }).setView([30.04, 31.24], 11);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "خريطة © OpenStreetMap" }).addTo(LISTMAP);
+    LISTMAP._marks = [];
+    return LISTMAP;
+  }
+  function mapDraw(map, items) {
+    if (!map) return;
+    (map._marks || []).forEach(function (m) { m.remove(); });
+    map._marks = [];
+    var pts = [];
+    (items || []).forEach(function (p) {
+      if (!window.GEO) return;
+      var c = GEO.coordsFor(p.area, p.city, p.id);
+      var mk = L.marker(c).addTo(map);
+      mk.bindPopup("<b>" + esc(p.title) + "</b><br>" + priceText(p) + '<br><a href="property.html?id=' + encodeURIComponent(p.id) + '">تفاصيل الوحدة</a>');
+      map._marks.push(mk);
+      pts.push(c);
+    });
+    if (pts.length === 1) map.setView(pts[0], 13);
+    else if (pts.length) map.fitBounds(pts, { padding: [30, 30], maxZoom: 13 });
+  }
   async function initListings() {
     var params = new URLSearchParams(window.location.search);
     var state = {
@@ -346,6 +372,17 @@
       }
     });
 
+    var mapBtn = document.getElementById("mapToggle"), mapWrap = document.getElementById("mapWrap"), mapEl = document.getElementById("listMap");
+    var mapOn = false, lastItems = [];
+    if (mapBtn && mapWrap && mapEl) mapBtn.addEventListener("click", function () {
+      mapOn = !mapOn;
+      mapWrap.style.display = mapOn ? "block" : "none";
+      mapBtn.textContent = mapOn ? "🗺️ اخفي الخريطة" : "🗺️ اعرض على الخريطة";
+      if (!mapOn) return;
+      var m = mapBase(mapEl);
+      if (m) setTimeout(function () { m.invalidateSize(); mapDraw(m, lastItems); }, 80);
+    });
+
     async function apply() {
       document.querySelectorAll("[data-purpose]").forEach(function (b) {
         b.classList.toggle("on", b.getAttribute("data-purpose") === state.purpose);
@@ -369,6 +406,8 @@
         }
       }
       if (grid) grid.innerHTML = res.items.map(cardHtml).join("");
+      lastItems = res.items;
+      if (mapOn && LISTMAP) mapDraw(LISTMAP, res.items);
       if (countEl) countEl.textContent = res.items.length ? ("النتائج: " + res.total + " وحدة") : "";
       if (empty) empty.style.display = res.items.length ? "none" : "block";
       var note = document.getElementById("demoNote");
@@ -466,6 +505,20 @@
         var el = document.getElementById("sellerSeen");
         if (el && sp && sp.last_seen_at) el.textContent = "صاحب الإعلان ظهر على الموقع " + agoText(sp.last_seen_at);
       });
+    }
+    if (window.L && window.GEO) {
+      var mapCard = document.createElement("div");
+      mapCard.className = "card";
+      mapCard.style.marginTop = "16px";
+      mapCard.innerHTML = '<h3 style="margin-bottom:8px">الموقع على الخريطة</h3><div id="detailMap" style="height:260px;border-radius:12px;overflow:hidden"></div><div style="font-size:12.5px;color:var(--mut);margin-top:6px">الموقع تقريبي على مستوى المنطقة، مش عنوان الوحدة بالظبط.</div>';
+      var hostEl = document.getElementById("detailRoot");
+      if (hostEl) {
+        hostEl.appendChild(mapCard);
+        var dc = GEO.coordsFor(p.area, p.city, p.id);
+        var dm = L.map("detailMap", { scrollWheelZoom: false }).setView(dc, 13);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "خريطة © OpenStreetMap" }).addTo(dm);
+        L.marker(dc).addTo(dm);
+      }
     }
     root.querySelectorAll(".thumbs button").forEach(function (b) {
       b.addEventListener("click", function () {
