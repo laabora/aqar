@@ -1491,16 +1491,16 @@
     document.title = "كارت " + p.title + " | " + (S.brand || "عقارات");
     var imgs = (p.images && p.images.length ? p.images : ["assets/img/facade.jpg"]).slice(0, 4);
     var rows = [["النوع", p.type], ["الغرض", p.purpose], ["المنطقة", p.area], ["المدينة", p.city],
-      ["المساحة", p.size ? arNum(p.size) + " م²" : ""], ["الغرف", p.beds ? arNum(p.beds) : ""],
-      ["الحمامات", p.baths ? arNum(p.baths) : ""], ["التشطيب", p.finishing], ["التسليم", p.delivery],
+      ["المساحة", p.size ? p.size + " م²" : ""], ["الغرف", p.beds || ""],
+      ["الحمامات", p.baths || ""], ["التشطيب", p.finishing], ["التسليم", p.delivery],
       ["الفرش", p.furnished ? "مفروشة" : "فاضية"]].filter(function (x) { return x[1] !== undefined && x[1] !== null && x[1] !== ""; });
     var contact = [];
     if (S.phone) contact.push("تليفون: " + S.phone);
     if (S.email) contact.push("إيميل: " + S.email);
     if (S.address) contact.push(S.address);
     if (!contact.length) contact.push("للتواصل والاستفسار من خلال الموقع: " + location.host + location.pathname.replace(/card\.html$/, ""));
-    var perMeter = p.size && p.price ? arNum(Math.round(p.price / p.size)) + " ج.م للمتر" : "";
-    var priceAr = arNum(p.price) + " ج.م" + (p.price_unit ? " / " + p.price_unit : "");
+    var perMeter = p.size && p.price ? money(Math.round(p.price / p.size)) + " ج.م للمتر" : "";
+    var priceAr = priceText(p);
     root.innerHTML = '<div class="cardpdf" style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px">' +
       '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2px solid var(--navy);padding-bottom:12px;margin-bottom:14px">' +
         '<div><div style="font-size:19px;font-weight:800;color:var(--navy)">' + esc(S.brand || "الواحة للعقارات") + '</div>' +
