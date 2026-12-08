@@ -7,7 +7,7 @@
 <meta name="description" content="مراجعة الإعلانات قبل النشر ومتابعة فواتير الصفقات.">
 <meta name="theme-color" content="#0d2b47">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/css/style.css?v=20261208d">
+<link rel="stylesheet" href="assets/css/style.css?v=20261208e">
 <meta property="og:title" content="لوحة الإدارة | الواحة للعقارات">
 <meta property="og:description" content="مراجعة الإعلانات قبل النشر ومتابعة فواتير الصفقات.">
 <meta property="og:type" content="website">
@@ -48,6 +48,7 @@
 </main>
 <script>
 (async function () {
+  await new Promise(function (r) { if (document.readyState !== "loading") return r(); document.addEventListener("DOMContentLoaded", r); });
   var box = document.getElementById("adminBox");
   var money = function (n) { return new Intl.NumberFormat("en-US").format(Math.round(Number(n) || 0)); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
@@ -187,9 +188,9 @@
   <div class="bottom"><span>© <span id="year">2026</span> <span data-site="brand">الواحة للعقارات</span> - جميع الحقوق محفوظة</span><span>الموقع للعرض التجريبي · الصور توضيحية</span></div>
 </div></footer>
 <a class="float" data-wa href="#" data-wa-text="السلام عليكم، عايز أستفسر عن وحدة عقارية.">واتساب</a>
-<script src="assets/js/config.js?v=20261208d"></script>
-<script src="assets/js/api.js?v=20261208d"></script>
-<script src="assets/js/data.js?v=20261208d"></script>
-<script src="assets/js/app.js?v=20261208d"></script>
+<script src="assets/js/config.js?v=20261208e"></script>
+<script src="assets/js/api.js?v=20261208e"></script>
+<script src="assets/js/data.js?v=20261208e"></script>
+<script src="assets/js/app.js?v=20261208e"></script>
 </body>
 </html>
