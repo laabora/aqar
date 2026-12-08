@@ -29,9 +29,14 @@
     var map = { phone: "phone", email: "email", address: "address", hours: "hours", license: "license", brand: "brand", brandEn: "brandEn" };
     Object.keys(map).forEach(function (k) {
       document.querySelectorAll("[data-site=" + k + "]").forEach(function (el) {
-        el.textContent = S[map[k]] || "";
+        var val = S[map[k]] || "";
+        el.textContent = val;
         if (k === "phone" && S.phone) el.setAttribute("href", "tel:" + S.phone.replace(/\s/g, ""));
         if (k === "email" && S.email) el.setAttribute("href", "mailto:" + S.email);
+        if (!val) {
+          var row = el.closest(".crow") || el.closest("p") || el;
+          row.style.display = "none";
+        }
       });
     });
   }
@@ -244,7 +249,7 @@
       }
       if (!res) { res = demoFilter(); usedDemo = true; }
       if (grid) grid.innerHTML = res.items.map(cardHtml).join("");
-      if (countEl) countEl.textContent = res.items.length ? ("النتائج: " + res.total + " وحدة" + (usedDemo ? " (بيانات تجريبية)" : "")) : "";
+      if (countEl) countEl.textContent = res.items.length ? ("النتائج: " + res.total + " وحدة") : "";
       if (empty) empty.style.display = res.items.length ? "none" : "block";
       var note = document.getElementById("demoNote");
       if (note) note.style.display = usedDemo && !API.enabled ? "block" : "none";
