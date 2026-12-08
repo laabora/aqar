@@ -256,6 +256,10 @@
         '<div class="facts">' + facts.map(function (f) { return "<span>" + esc(f) + "</span>"; }).join("") + '</div>' +
         '<div class="kv">' + kv.map(function (x) { return '<div><b>' + x[0] + '</b><span>' + esc(x[1]) + '</span></div>'; }).join("") + '</div>' +
         chatHtml + contactHtml +
+        '<div style="display:flex;gap:8px;margin-top:8px">' +
+          '<button class="btn o sm" id="shareBtn" style="flex:1">شارك الوحدة</button>' +
+          '<button class="btn o sm" id="copyBtn" style="flex:1">انسخ اللينك</button>' +
+        '</div>' +
         '<div class="hint">الكلام كله بينك وبين صاحب الوحدة بيمشي على الموقع. أرقام التواصل بتتفتح للطرفين بعد دفع عمولة الموقع (١٪) على الصفقة.</div></aside></div>' +
       '<section style="padding-top:34px"><div class="sec-head"><div><h2>وحدات تانية</h2><p class="sub">إعلانات قريبة من نفس المنطقة</p></div><a class="btn o sm" href="properties.html?area=' + encodeURIComponent(p.area) + '">كل وحدات ' + esc(p.area) + '</a></div><div class="grid g3" id="similar"></div></section>';
     var mainImg = document.getElementById("mainImg");
@@ -265,6 +269,19 @@
         root.querySelectorAll(".thumbs button").forEach(function (x) { x.classList.remove("on"); });
         b.classList.add("on");
       });
+    });
+    var shareBtn = document.getElementById("shareBtn");
+    if (shareBtn) shareBtn.addEventListener("click", async function () {
+      var url = window.location.href;
+      var data = { title: p.title, text: p.title + " - " + priceText(p), url: url };
+      if (navigator.share) { try { await navigator.share(data); } catch (e) {} }
+      else { try { await navigator.clipboard.writeText(url); shareBtn.textContent = "اتنسخ ✓"; } catch (e) { prompt("انسخ اللينك:", url); } }
+    });
+    var copyBtn = document.getElementById("copyBtn");
+    if (copyBtn) copyBtn.addEventListener("click", async function () {
+      var url = window.location.href;
+      try { await navigator.clipboard.writeText(url); copyBtn.textContent = "اتنسخ ✓"; }
+      catch (e) { prompt("انسخ اللينك:", url); }
     });
     var chatBtn = document.getElementById("chatStart");
     if (chatBtn) chatBtn.addEventListener("click", async function () {
@@ -421,8 +438,14 @@
           : p.status === "hidden" ? '<span class="bdg" style="background:#6b7280">موقوف</span>'
           : '<span class="bdg gold">قيد المراجعة</span>';
         var rej = p.status === "rejected" && p.rejection_reason ? '<div class="note" style="margin:0;font-size:13px">سبب الرفض: ' + esc(p.rejection_reason) + '</div>' : '';
+        var daysLeft = p.expires_at ? Math.ceil((new Date(p.expires_at) - Date.now()) / 86400000) : null;
+        var expiry = p.status === "published" && daysLeft !== null
+          ? (daysLeft > 0
+              ? '<div style="font-size:13px;color:var(--mut)">متبقي على انتهاء الإعلان: <b>' + daysLeft + ' يوم</b></div>'
+              : '<div class="note" style="margin:0;font-size:13px">الإعلان انتهت مدته ومش ظاهر للزوار. <a href="#" data-renew="' + esc(p.id) + '" style="color:var(--navy);font-weight:700">جدّده ٣٠ يوم</a></div>')
+          : '';
         return '<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:6px;flex-wrap:wrap">' + stBadge + '</div>' + cardHtml(p) + rej +
-          '<div style="display:flex;gap:6px"><button class="btn g sm" style="flex:1" data-sold="' + esc(p.id) + '" data-title="' + esc(p.title) + '" data-price="' + esc(p.price) + '">تم البيع</button>' +
+          expiry + '<div style="display:flex;gap:6px"><button class="btn g sm" style="flex:1" data-sold="' + esc(p.id) + '" data-title="' + esc(p.title) + '" data-price="' + esc(p.price) + '">تم البيع</button>' +
           '<button class="btn o sm" data-del="' + esc(p.id) + '">حذف</button></div>' +
           '<div class="saleForm" id="sf-' + esc(p.id) + '" style="display:none"></div></div>';
       }).join("") + '</div>';
@@ -434,6 +457,14 @@
         b.disabled = true;
         try { await API.updateDeal(b.getAttribute("data-pay"), { status: "paid" }); initMine(); }
         catch (e) { alert("تعذر التحديث: " + e.message); b.disabled = false; }
+      });
+    });
+    box.querySelectorAll("[data-renew]").forEach(function (b) {
+      b.addEventListener("click", async function (e) {
+        e.preventDefault();
+        b.textContent = "بنجدد…";
+        try { await API.renewListing(b.getAttribute("data-renew")); initMine(); }
+        catch (err) { alert("تعذر التجديد: " + err.message); }
       });
     });
     box.querySelectorAll("[data-del]").forEach(function (b) {

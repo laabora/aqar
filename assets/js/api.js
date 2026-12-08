@@ -381,6 +381,10 @@
     var me = uid(); if (!me) return [];
     return await rest("conversations?select=*,listing:listings(title,area,price,images)&or=(seller_id.eq." + me + ",buyer_id.eq." + me + ")&order=last_message_at.desc&limit=100");
   };
+  window.API.renewListing = async function (id) {
+    var d = new Date(Date.now() + 30 * 86400000).toISOString();
+    return await rest("listings?id=eq." + encodeURIComponent(id), { method: "PATCH", body: { expires_at: d }, headers: { Prefer: "return=representation" } });
+  };
   window.API.setVerified = async function (id, on) {
     return await rest("listings?id=eq." + encodeURIComponent(id), { method: "PATCH", body: { verified: !!on }, headers: { Prefer: "return=representation" } });
   };
