@@ -503,6 +503,30 @@
     (rows || []).forEach(function (r) { o[r.key] = r.value; });
     return o;
   };
+  window.API.promotionPackages = async function () {
+    return await rest("promotion_packages?select=*&order=sort.asc");
+  };
+  window.API.activePromotions = async function () {
+    var rows = await rest("active_promotions?select=listing_id,until");
+    var o = {};
+    (rows || []).forEach(function (r) { o[r.listing_id] = r.until; });
+    return o;
+  };
+  window.API.requestPromotion = async function (b) {
+    return await rest("promotions", { method: "POST", body: b, headers: { Prefer: "return=representation" } });
+  };
+  window.API.myPromotions = async function () {
+    return await rest("promotions?select=*,listing:listings(title)&order=created_at.desc&limit=50");
+  };
+  window.API.pendingPromotions = async function () {
+    return await rest("promotions?select=*,listing:listings(title,area)&status=eq.pending&order=created_at.asc");
+  };
+  window.API.decidePromotion = async function (id, approve) {
+    return await rest("rpc/decide_promotion", { method: "POST", body: { p_id: id, p_approve: !!approve } });
+  };
+  window.API.savePackage = async function (id, patch) {
+    return await rest("promotion_packages?id=eq." + encodeURIComponent(id), { method: "PATCH", body: patch, headers: { Prefer: "return=representation" } });
+  };
   window.API.uploadProof = async function (file) {
     var me = uid(); if (!me) throw new Error("signin required");
     var blob = await window.API.compress(file, 1600, 0.85);

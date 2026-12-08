@@ -112,6 +112,7 @@
   /* ---------------- favorites ---------------- */
   var FAV_KEY = "aqar_favs_v1";
   var byId = {};
+  var PROMOTED = {};
   function favAll() { try { return JSON.parse(localStorage.getItem(FAV_KEY) || "{}") || {}; } catch (e) { return {}; } }
   function favWrite(o) { try { localStorage.setItem(FAV_KEY, JSON.stringify(o)); } catch (e) {} }
   function favHas(id) { return !!favAll()[id]; }
@@ -205,7 +206,7 @@
       favBtnHtml(p.id) +
       cmpBtnHtml(p.id) +
       '<a class="ph" href="' + href + '"><img src="' + esc(imgOf(p)) + '" alt="' + esc(p.title) + '" loading="lazy">' +
-      '<div class="badges"><span class="bdg gold">' + esc(p.purpose) + '</span><span class="bdg">' + esc(p.type) + '</span>' + (p.verified ? '<span class="bdg" style="background:#1f7a4d">موثّق ✓</span>' : '') + (drop ? '<span class="bdg drop">نزل السعر</span>' : '') + '</div></a>' +
+      '<div class="badges">' + (PROMOTED[p.id] ? '<span class="bdg" style="background:#b8860b;color:#fff">مميّز ★</span>' : '') + '<span class="bdg gold">' + esc(p.purpose) + '</span><span class="bdg">' + esc(p.type) + '</span>' + (p.verified ? '<span class="bdg" style="background:#1f7a4d">موثّق ✓</span>' : '') + (drop ? '<span class="bdg drop">نزل السعر</span>' : '') + '</div></a>' +
       '<div class="body"><div class="price">' + priceText(p) + '</div>' +
       '<h3><a href="' + href + '">' + esc(p.title) + '</a></h3>' +
       '<div class="loc">📍 ' + esc(p.area) + (p.city ? " - " + esc(p.city) : "") + '</div>' +
@@ -348,6 +349,12 @@
         } catch (e) { console.warn(e.message); }
       }
       if (!res || !res.items.length) { res = demoFilter(); usedDemo = true; }
+      if (API.enabled && !usedDemo) {
+        try { PROMOTED = await API.activePromotions(); } catch (e) {}
+        if ((state.sort || "new") === "new" && Object.keys(PROMOTED).length) {
+          res.items.sort(function (x, y) { return (PROMOTED[y.id] ? 1 : 0) - (PROMOTED[x.id] ? 1 : 0); });
+        }
+      }
       if (grid) grid.innerHTML = res.items.map(cardHtml).join("");
       if (countEl) countEl.textContent = res.items.length ? ("النتائج: " + res.total + " وحدة") : "";
       if (empty) empty.style.display = res.items.length ? "none" : "block";
@@ -649,10 +656,12 @@
         var stats = '<div style="font-size:13px;color:var(--mut)">👁 <b>' + (vs ? vs.views : 0) + '</b> مشاهدة' + (vs && vs.last ? ' · آخر مشاهدة ' + agoText(vs.last) : '') + '</div>';
         return '<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:6px;flex-wrap:wrap">' + stBadge + '</div>' + cardHtml(p) + stats + rej +
           expiry + '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn g sm" style="flex:1" data-sold="' + esc(p.id) + '" data-title="' + esc(p.title) + '" data-price="' + esc(p.price) + '">تم البيع</button>' +
+          (p.status === "published" ? '<button class="btn o sm" data-promote="' + esc(p.id) + '" data-title="' + esc(p.title) + '">روّج إعلانك ★</button>' : '') +
           '<button class="btn o sm" data-edit="' + esc(p.id) + '">تعديل السعر</button>' +
           '<button class="btn o sm" data-del="' + esc(p.id) + '">حذف</button></div>' +
           '<div class="saleForm" id="sf-' + esc(p.id) + '" style="display:none"></div>' +
-          '<div class="editForm" id="ef-' + esc(p.id) + '" style="display:none"></div></div>';
+          '<div class="editForm" id="ef-' + esc(p.id) + '" style="display:none"></div>' +
+          '<div class="promoForm" id="pf-' + esc(p.id) + '" style="display:none"></div></div>';
       }).join("") + '</div>';
     }
     var offersHtml = "";
@@ -774,6 +783,48 @@
             });
             initMine();
           } catch (e) { toast("تعذر تسجيل الصفقة: " + e.message); this.disabled = false; this.textContent = "سجّل الصفقة"; }
+        });
+      });
+    });
+    box.querySelectorAll("[data-promote]").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        var id = b.getAttribute("data-promote");
+        var holder = document.getElementById("pf-" + id);
+        if (!holder) return;
+        if (holder.style.display === "block") { holder.style.display = "none"; return; }
+        holder.style.display = "block";
+        holder.innerHTML = '<div class="card" style="padding:14px;color:var(--mut);font-size:13px">بنحمّل الباقات…</div>';
+        var pkgs = [], pay = {};
+        try { pkgs = await API.promotionPackages(); } catch (e) { holder.innerHTML = '<div class="card" style="padding:14px">تعذر تحميل الباقات: ' + esc(e.message) + '</div>'; return; }
+        try { pay = await API.getPaymentSettings(); } catch (e) {}
+        if (!pkgs.length) { holder.innerHTML = '<div class="card" style="padding:14px">مفيش باقات ترويج متاحة دلوقتي.</div>'; return; }
+        holder.innerHTML = '<div class="card" style="padding:14px">' +
+          '<h4 style="margin:0 0 6px;color:var(--navy)">ترويج الإعلان</h4>' +
+          '<div style="font-size:13px;color:var(--mut);margin-bottom:8px">الإعلان المميّز بيظهر قبل غيره في صفحة الوحدات وعليه شارة «مميّز ★».</div>' +
+          pkgs.map(function (k, i) {
+            var priced = k.price !== null && Number(k.price) > 0;
+            return '<label style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)">' +
+              '<input type="radio" name="pk-' + esc(id) + '" value="' + esc(k.id) + '"' + (priced ? (i === 0 ? ' checked' : '') : ' disabled') + '>' +
+              '<span style="flex:1">' + esc(k.name) + '</span>' +
+              '<b style="color:var(--navy)">' + (priced ? money(k.price) + ' ج.م' : 'السعر لسه متحددش') + '</b></label>';
+          }).join("") +
+          '<div style="margin-top:10px;font-size:13px;color:var(--mut)">الدفع تحويل على ' + esc(pay.vf_cash || "—") + ' (فودافون كاش) أو ' + esc(pay.instapay || "—") + ' (إنستاباي). حوّل المبلغ وارفع صورة التحويل، والإدارة هتأكد الترويج.</div>' +
+          '<div class="field" style="margin-top:10px"><label>صورة التحويل</label><input type="file" accept="image/*" class="promoProof"></div>' +
+          '<button class="btn p sm" style="width:100%" data-send-promo="' + esc(id) + '">أرسل طلب الترويج</button>' +
+          '</div>';
+        holder.querySelector("[data-send-promo]").addEventListener("click", async function () {
+          var sel = holder.querySelector('input[name="pk-' + id + '"]:checked');
+          if (!sel) { toast("اختار باقة الأول."); return; }
+          var f = holder.querySelector(".promoProof").files[0];
+          if (!f) { toast("ارفع صورة التحويل."); return; }
+          var pkg = pkgs.filter(function (k) { return k.id === sel.value; })[0];
+          this.disabled = true; this.textContent = "بنرفع الصورة…";
+          try {
+            var path = await API.uploadProof(f);
+            await API.requestPromotion({ listing_id: id, user_id: s.user.id, package_id: pkg.id, package_name: pkg.name, days: pkg.days, amount: Number(pkg.price || 0), proof_url: path });
+            holder.innerHTML = '<div class="card" style="padding:14px;color:#1f7a4d;font-weight:700">تم إرسال طلب الترويج. الإعلان هيظهر مميّز بعد ما الإدارة تتأكد من التحويل.</div>';
+            toast("تم إرسال طلب الترويج");
+          } catch (e) { toast("تعذر إرسال الطلب: " + e.message); this.disabled = false; this.textContent = "أرسل طلب الترويج"; }
         });
       });
     });
