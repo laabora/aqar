@@ -470,7 +470,7 @@
     kv.push(["الفرش", p.furnished ? "مفروشة" : "فاضية"]);
     kv.push(["تاريخ الإعلان", arD(p.created_at || Date.now())]);
     root.innerHTML =
-      '<div class="crumbs"><a href="index.html">الرئيسية</a> / <a href="properties.html">الوحدات</a> / ' + esc(p.type) + ' في ' + esc(p.area) + '</div>' +
+      '<div class="crumbs"><a href="index.html">الرئيسية</a> / <a href="properties.html">الوحدات</a> / ' + esc(tArea(p.type)) + (enMode() ? ' in ' : ' في ') + esc(tArea(p.area)) + '</div>' +
       '<div class="detail"><div>' +
         '<div class="gallery"><div class="main"><img id="mainImg" src="' + esc(gallery[0]) + '" alt="' + esc(p.title) + '"></div>' +
         (gallery.length > 1 ? '<div class="thumbs">' + gallery.map(function (g, i) {
@@ -483,7 +483,7 @@
         '<div style="color:var(--mut);font-size:14px">📍 ' + esc(tArea(p.area)) + (p.city ? " - " + esc(tArea(p.city)) : "") + '</div>' +
         '<div class="price">' + priceText(p) + '</div>' +
         (favDropped(p) ? '<div class="note" style="margin:8px 0;background:#fdecf2;border-color:#f7c6d8">السعر نزل من ' + money(favAll()[p.id].price) + ' ج.م لـ ' + money(p.price) + ' ج.م من وقت ما ضفتها للمفضلة.</div>' : '') +
-        '<div class="ref">' + esc(p.purpose) + ' · ' + esc(p.type) + (p.verified ? ' · <span style="color:#1f7a4d;font-weight:700">موثّق ✓</span>' : '') + ' <span id="viewCount" style="color:var(--mut)"></span></div>' +
+        '<div class="ref">' + esc(tArea(p.purpose)) + ' · ' + esc(tArea(p.type)) + (p.verified ? ' · <span style="color:#1f7a4d;font-weight:700">موثّق ✓</span>' : '') + ' <span id="viewCount" style="color:var(--mut)"></span></div>' +
         '<div id="sellerSeen" style="font-size:13px;color:var(--mut);margin-top:2px"></div>' +
         '<div class="facts">' + facts.map(function (f) { return "<span>" + esc(f) + "</span>"; }).join("") + '</div>' +
         '<div class="kv">' + kv.map(function (x) { return '<div><b>' + x[0] + '</b><span>' + esc(x[1]) + '</span></div>'; }).join("") + '</div>' +
@@ -499,7 +499,7 @@
           '<button class="btn o sm" type="button" data-cmp-label="1" data-cmp="' + esc(p.id) + '" style="flex:1">' + (cmpHas(p.id) ? "✓ في المقارنة" : "⇄ ضيف للمقارنة") + '</button>' +
         '</div>' +
         '<div class="hint">الكلام كله بينك وبين صاحب الوحدة بيمشي على الموقع. أرقام التواصل بتتفتح للطرفين بعد دفع عمولة الموقع (١٪) على الصفقة.</div></aside></div>' +
-      '<section style="padding-top:34px"><div class="sec-head"><div><h2>وحدات تانية</h2><p class="sub">إعلانات قريبة من نفس المنطقة</p></div><a class="btn o sm" href="properties.html?area=' + encodeURIComponent(p.area) + '">كل وحدات ' + esc(p.area) + '</a></div><div class="grid g3" id="similar"></div></section>';
+      '<section style="padding-top:34px"><div class="sec-head"><div><h2>وحدات تانية</h2><p class="sub">إعلانات قريبة من نفس المنطقة</p></div><a class="btn o sm" href="properties.html?area=' + encodeURIComponent(p.area) + '">' + (enMode() ? 'All properties in ' : 'كل وحدات ') + esc(tArea(p.area)) + '</a></div><div class="grid g3" id="similar"></div></section>';
     var mainImg = document.getElementById("mainImg");
     if (API.enabled && p.id && /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(p.id)) {
       API.trackView(p.id).then(function (n) {
