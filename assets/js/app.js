@@ -478,6 +478,7 @@
           '<button class="btn o sm" id="shareBtn" style="flex:1">شارك الوحدة</button>' +
           '<button class="btn o sm" id="copyBtn" style="flex:1">انسخ اللينك</button>' +
         '</div>' +
+        '<a class="btn o sm" href="card.html?id=' + encodeURIComponent(p.id) + '" style="margin-top:8px;display:block;text-align:center">🖨️ كارت الوحدة PDF</a>' +
         '<div style="display:flex;gap:8px;margin-top:8px">' +
           '<button class="btn o sm" type="button" data-fav-label="1" data-fav="' + esc(p.id) + '" style="flex:1">' + (favHas(p.id) ? "♥ في المفضلة" : "♡ أضف للمفضلة") + '</button>' +
           '<button class="btn o sm" type="button" data-cmp-label="1" data-cmp="' + esc(p.id) + '" style="flex:1">' + (cmpHas(p.id) ? "✓ في المقارنة" : "⇄ ضيف للمقارنة") + '</button>' +
@@ -1474,6 +1475,53 @@
     await load();
   }
 
+  async function initCard() {
+    var root = document.getElementById("cardRoot");
+    if (!root) return;
+    var id = new URLSearchParams(window.location.search).get("id");
+    var back = document.getElementById("backLink");
+    if (back && id) back.setAttribute("href", "property.html?id=" + encodeURIComponent(id));
+    var p = null;
+    if (API.enabled && id) { try { p = await API.getById(id); } catch (e) { console.warn(e.message); } }
+    if (!p && id) p = DEMO.filter(function (x) { return x.id === id; })[0];
+    if (!p) {
+      root.innerHTML = '<div class="empty"><h2>الوحدة مش موجودة</h2><p style="margin:10px 0 16px">يمكن الإعلان اتحذف أو الرابط قديم.</p><a class="btn p" href="properties.html">كل الوحدات</a></div>';
+      return;
+    }
+    document.title = "كارت " + p.title + " | " + (S.brand || "عقارات");
+    var imgs = (p.images && p.images.length ? p.images : ["assets/img/facade.jpg"]).slice(0, 4);
+    var rows = [["النوع", p.type], ["الغرض", p.purpose], ["المنطقة", p.area], ["المدينة", p.city],
+      ["المساحة", p.size ? arNum(p.size) + " م²" : ""], ["الغرف", p.beds ? arNum(p.beds) : ""],
+      ["الحمامات", p.baths ? arNum(p.baths) : ""], ["التشطيب", p.finishing], ["التسليم", p.delivery],
+      ["الفرش", p.furnished ? "مفروشة" : "فاضية"]].filter(function (x) { return x[1] !== undefined && x[1] !== null && x[1] !== ""; });
+    var contact = [];
+    if (S.phone) contact.push("تليفون: " + S.phone);
+    if (S.email) contact.push("إيميل: " + S.email);
+    if (S.address) contact.push(S.address);
+    if (!contact.length) contact.push("للتواصل والاستفسار من خلال الموقع: " + location.origin + location.pathname.replace(/card\.html$/, "") + "properties.html");
+    var perMeter = p.size && p.price ? money(Math.round(p.price / p.size)) + " ج.م للمتر" : "";
+    root.innerHTML = '<div class="cardpdf" style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2px solid var(--navy);padding-bottom:12px;margin-bottom:14px">' +
+        '<div><div style="font-size:19px;font-weight:800;color:var(--navy)">' + esc(S.brand || "الواحة للعقارات") + '</div>' +
+        '<div style="font-size:11px;color:var(--mut);letter-spacing:1.5px;margin-top:2px">' + esc(S.brandEn || "") + '</div></div>' +
+        '<div style="font-size:11.5px;color:var(--mut);text-align:left;line-height:1.7">كارت وحدة<br>' + arD(new Date()) + '</div>' +
+      '</div>' +
+      '<h1 style="font-size:19px;margin:0 0 4px;line-height:1.5">' + esc(p.title) + '</h1>' +
+      '<div style="font-size:12.5px;color:var(--mut);margin-bottom:8px">📍 ' + esc(p.area) + (p.city ? " - " + esc(p.city) : "") + '</div>' +
+      '<div style="font-size:21px;font-weight:800;color:var(--navy)">' + priceText(p) + '</div>' +
+      (perMeter ? '<div style="font-size:12.5px;color:var(--mut);margin-bottom:10px">' + perMeter + '</div>' : '<div style="margin-bottom:10px"></div>') +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px">' +
+        imgs.map(function (u) { return '<img src="' + esc(u) + '" alt="' + esc(p.title) + '" style="width:100%;height:140px;object-fit:cover;border-radius:9px">'; }).join("") +
+      '</div>' +
+      '<table class="tbl" style="width:100%;margin-bottom:12px">' + rows.map(function (x) { return '<tr><th style="text-align:right;width:36%;font-size:12.5px">' + esc(x[0]) + '</th><td style="font-size:12.5px">' + esc(String(x[1])) + '</td></tr>'; }).join("") + '</table>' +
+      (p.description ? '<div style="font-size:12.5px;color:#334;line-height:1.9;margin-bottom:12px">' + esc(String(p.description).slice(0, 700)) + '</div>' : '') +
+      '<div style="border-top:1px solid var(--line);padding-top:10px;font-size:12.5px;color:#334;line-height:1.9">' + contact.map(esc).join("<br>") + '</div>' +
+      '<div style="font-size:11px;color:var(--mut);margin-top:8px;line-height:1.8">الوحدة معروضة من خلال ' + esc(S.brand || "الواحة للعقارات") + '. المواصفات والسعر مكتوبين من صاحب الإعلان، ويتم التأكد منهم قبل إتمام أي صفقة.</div>' +
+    '</div>';
+    var pb = document.getElementById("printBtn");
+    if (pb) pb.addEventListener("click", function () { window.print(); });
+  }
+
   document.addEventListener("DOMContentLoaded", async function () {
     initNav();
     wireSite();
@@ -1489,6 +1537,7 @@
       else if (page === "alerts") await initAlerts();
       else if (page === "wanted.html") await initWanted();
       else if (page === "compare") await initCompare();
+      else if (page === "card") await initCard();
       else if (page === "detail" || (page === "properties.html" && isDetail)) await initDetail();
       else if (page === "listings" || page === "properties.html") await initListings();
     } catch (e) { console.error(e); }
