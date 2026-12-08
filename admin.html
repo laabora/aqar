@@ -7,7 +7,7 @@
 <meta name="description" content="مراجعة الإعلانات قبل النشر ومتابعة فواتير الصفقات.">
 <meta name="theme-color" content="#0d2b47">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/css/style.css?v=20261208e">
+<link rel="stylesheet" href="assets/css/style.css?v=20261208f">
 <meta property="og:title" content="لوحة الإدارة | الواحة للعقارات">
 <meta property="og:description" content="مراجعة الإعلانات قبل النشر ومتابعة فواتير الصفقات.">
 <meta property="og:type" content="website">
@@ -118,7 +118,7 @@
         '<div class="card">' + (deals.length ? '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>الفاتورة</th><th>التاريخ</th><th>الوحدة</th><th>سعر البيع</th><th>النسبة</th><th>المستحق</th><th>الحالة</th><th></th></tr></thead><tbody>' +
           deals.map(function (d) {
             var st = d.status === "paid" ? '<span class="bdg" style="background:#1f7a4d">مدفوعة</span>' : d.status === "waived" ? '<span class="bdg" style="background:#6b7280">معفاة</span>' : '<span class="bdg gold">غير مدفوعة</span>';
-            return '<tr><td>' + esc(d.invoice_no || "—") + '</td><td>' + new Date(d.created_at).toLocaleDateString("ar-EG") + '</td><td>' + esc(d.listing_title || "—") + '</td><td>' + money(d.sale_price) + '</td><td>' + d.commission_rate + '%</td><td><b>' + money(d.commission_amount) + '</b></td><td>' + st + '</td><td><a href="invoice.html?id=' + encodeURIComponent(d.id) + '">فاتورة</a>' + (d.status === "unpaid" ? ' · <a href="#" data-mark="' + d.id + '">تم السداد</a>' : '') + '</td></tr>';
+            return '<tr><td>' + esc(d.invoice_no || "—") + '</td><td>' + new Date(d.created_at).toLocaleDateString("ar-EG") + '</td><td>' + esc(d.listing_title || "—") + '</td><td>' + money(d.sale_price) + '</td><td>' + d.commission_rate + '%</td><td><b>' + money(d.commission_amount) + '</b></td><td>' + st + '</td><td>' + (d.proof_url ? '<a href="' + d.proof_url + '" target="_blank">التحويل</a> · ' : '') + '<a href="invoice.html?id=' + encodeURIComponent(d.id) + '">فاتورة</a>' + (d.status === "unpaid" ? ' · <a href="#" data-mark="' + d.id + '">تم السداد</a>' : '') + '</td></tr>';
           }).join("") + '</tbody></table></div>' : '<p style="color:var(--mut)">مفيش صفقات مسجلة لسه.</p>') + '</div>';
       box.querySelectorAll("[data-mark]").forEach(function (a) {
         a.addEventListener("click", async function (e) {
@@ -188,9 +188,9 @@
   <div class="bottom"><span>© <span id="year">2026</span> <span data-site="brand">الواحة للعقارات</span> - جميع الحقوق محفوظة</span><span>الموقع للعرض التجريبي · الصور توضيحية</span></div>
 </div></footer>
 <a class="float" data-wa href="#" data-wa-text="السلام عليكم، عايز أستفسر عن وحدة عقارية.">واتساب</a>
-<script src="assets/js/config.js?v=20261208e"></script>
-<script src="assets/js/api.js?v=20261208e"></script>
-<script src="assets/js/data.js?v=20261208e"></script>
-<script src="assets/js/app.js?v=20261208e"></script>
+<script src="assets/js/config.js?v=20261208f"></script>
+<script src="assets/js/api.js?v=20261208f"></script>
+<script src="assets/js/data.js?v=20261208f"></script>
+<script src="assets/js/app.js?v=20261208f"></script>
 </body>
 </html>
