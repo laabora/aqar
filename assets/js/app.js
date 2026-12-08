@@ -516,6 +516,46 @@
         h1.appendChild(vb);
       }
     }
+    if (String(p.purpose || "").indexOf("بيع") > -1 && Number(p.price) > 0) {
+      var finCard = document.createElement("div");
+      finCard.className = "card";
+      finCard.style.marginTop = "16px";
+      finCard.innerHTML = '<h3 style="margin-bottom:8px">حاسبة التمويل</h3>' +
+        '<div style="font-size:13px;color:var(--mut);margin-bottom:10px">جرّب المقدم وعدد السنين ونسبة الفايدة، وشوف القسط الشهري التقريبي.</div>' +
+        '<div class="grid g3" style="gap:10px">' +
+          '<div class="field"><label for="finDown">المقدم (ج.م)</label><input id="finDown" type="number" min="0" inputmode="numeric" value="' + Math.round(Number(p.price) * 0.2) + '"></div>' +
+          '<div class="field"><label for="finYears">عدد السنين</label><input id="finYears" type="number" min="1" max="30" inputmode="numeric" value="10"></div>' +
+          '<div class="field"><label for="finRate">نسبة الفايدة السنوية %</label><input id="finRate" type="number" min="0" max="40" step="0.5" inputmode="decimal" value="21"></div>' +
+        '</div>' +
+        '<div id="finOut" style="margin-top:12px;font-size:15px"></div>' +
+        '<div style="font-size:12.5px;color:var(--mut);margin-top:8px">الأرقام تقديرية لحساب القسط بس، ومش عرض تمويل ولا موافقة من أي بنك. النسبة الفعلية بتتحدد من البنك حسب حالتك.</div>';
+      var hostFin = document.getElementById("detailRoot");
+      if (hostFin) {
+        hostFin.appendChild(finCard);
+        var finCalc = function () {
+          var price = Number(p.price) || 0;
+          var down = Math.max(0, Math.min(price, Number(finCard.querySelector("#finDown").value) || 0));
+          var years = Math.max(1, Math.min(30, Number(finCard.querySelector("#finYears").value) || 1));
+          var rate = Math.max(0, Number(finCard.querySelector("#finRate").value) || 0);
+          var loan = Math.max(0, price - down);
+          var n = Math.round(years * 12);
+          var mr = rate / 100 / 12;
+          var monthly = mr === 0 ? loan / n : loan * mr / (1 - Math.pow(1 + mr, -n));
+          var total = monthly * n;
+          finCard.querySelector("#finOut").innerHTML = '<div style="display:flex;gap:18px;flex-wrap:wrap">' +
+            '<div>القسط الشهري: <b style="color:var(--navy);font-size:19px">' + money(monthly) + ' ج.م</b></div>' +
+            '<div style="color:var(--mut);font-size:14px">المبلغ الممول: <b style="color:var(--navy)">' + money(loan) + ' ج.م</b></div>' +
+            '<div style="color:var(--mut);font-size:14px">إجمالي المدفوع: <b style="color:var(--navy)">' + money(total + down) + ' ج.م</b></div>' +
+            '<div style="color:var(--mut);font-size:14px">إجمالي الفايدة: <b style="color:var(--navy)">' + money(Math.max(0, total - loan)) + ' ج.م</b></div>' +
+          '</div>';
+        };
+        ["finDown", "finYears", "finRate"].forEach(function (id) {
+          var el = finCard.querySelector("#" + id);
+          if (el) el.addEventListener("input", finCalc);
+        });
+        finCalc();
+      }
+    }
     if (window.L && window.GEO) {
       var mapCard = document.createElement("div");
       mapCard.className = "card";
