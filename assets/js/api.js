@@ -503,6 +503,26 @@
     (rows || []).forEach(function (r) { o[r.key] = r.value; });
     return o;
   };
+  window.API.availability = async function (lid) {
+    return await rest("seller_availability?select=weekday,from_time,to_time&listing_id=eq." + encodeURIComponent(lid) + "&order=weekday.asc");
+  };
+  window.API.saveAvailability = async function (lid, rows) {
+    await rest("seller_availability?listing_id=eq." + encodeURIComponent(lid), { method: "DELETE" });
+    if (!rows.length) return [];
+    return await rest("seller_availability", { method: "POST", body: rows, headers: { Prefer: "return=representation" } });
+  };
+  window.API.takenViewings = async function (lid) {
+    return await rest("taken_viewings?select=starts_at&listing_id=eq." + encodeURIComponent(lid));
+  };
+  window.API.bookViewing = async function (lid, iso) {
+    return await rest("rpc/book_viewing", { method: "POST", body: { p_listing: lid, p_starts_at: iso } });
+  };
+  window.API.myViewings = async function () {
+    return await rest("viewings?select=*,listing:listings(title)&order=starts_at.asc");
+  };
+  window.API.setViewingStatus = async function (id, st) {
+    return await rest("rpc/set_viewing_status", { method: "POST", body: { p_id: id, p_status: st } });
+  };
   window.API.promotionPackages = async function () {
     return await rest("promotion_packages?select=*&order=sort.asc");
   };

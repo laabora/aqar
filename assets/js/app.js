@@ -662,11 +662,13 @@
         return '<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:6px;flex-wrap:wrap">' + stBadge + '</div>' + cardHtml(p) + stats + rej +
           expiry + '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn g sm" style="flex:1" data-sold="' + esc(p.id) + '" data-title="' + esc(p.title) + '" data-price="' + esc(p.price) + '">تم البيع</button>' +
           (p.status === "published" ? '<button class="btn o sm" data-promote="' + esc(p.id) + '" data-title="' + esc(p.title) + '">روّج إعلانك ★</button>' : '') +
+          (p.status === "published" ? '<button class="btn o sm" data-avail="' + esc(p.id) + '">مواعيد المعاينة</button>' : '') +
           '<button class="btn o sm" data-edit="' + esc(p.id) + '">تعديل السعر</button>' +
           '<button class="btn o sm" data-del="' + esc(p.id) + '">حذف</button></div>' +
           '<div class="saleForm" id="sf-' + esc(p.id) + '" style="display:none"></div>' +
           '<div class="editForm" id="ef-' + esc(p.id) + '" style="display:none"></div>' +
-          '<div class="promoForm" id="pf-' + esc(p.id) + '" style="display:none"></div></div>';
+          '<div class="promoForm" id="pf-' + esc(p.id) + '" style="display:none"></div>' +
+          '<div class="availForm" id="av-' + esc(p.id) + '" style="display:none"></div></div>';
       }).join("") + '</div>';
     }
     var offersHtml = "";
@@ -686,7 +688,25 @@
           }).join("") + '</div>';
       }
     } catch (e) { console.warn(e.message); }
-    box.innerHTML = summary + offersHtml + dealsHtml + listHtml;
+    var viewingsHtml = "";
+    try {
+      var vws = await API.myViewings();
+      var mineV = (vws || []).filter(function (v) { return v.seller_id === s.user.id && (v.status === "requested" || v.status === "confirmed"); });
+      if (mineV.length) {
+        viewingsHtml = '<div class="card" style="margin-bottom:22px"><h3 style="margin-bottom:10px">طلبات معاينة (' + mineV.length + ')</h3>' +
+          mineV.map(function (v) {
+            return '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0;flex-wrap:wrap">' +
+              '<div><b>' + esc((v.listing && v.listing.title) || "وحدة") + '</b><div style="font-size:13px;color:var(--mut)">' +
+              new Date(v.starts_at).toLocaleString("ar-EG", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) +
+              ' · ' + (v.status === "confirmed" ? "مؤكد" : "مستني تأكيدك") + '</div></div>' +
+              '<div style="display:flex;gap:6px">' +
+                (v.status === "requested" ? '<button class="btn g sm" data-vok="' + v.id + '">تأكيد</button>' : '') +
+                '<button class="btn o sm" data-vno="' + v.id + '">إلغاء</button>' +
+              '</div></div>';
+          }).join("") + '</div>';
+      }
+    } catch (e) {}
+    box.innerHTML = summary + offersHtml + viewingsHtml + dealsHtml + listHtml;
 
     box.querySelectorAll("[data-pay]").forEach(function (b) {
       b.addEventListener("click", async function () {
@@ -788,6 +808,55 @@
             });
             initMine();
           } catch (e) { toast("تعذر تسجيل الصفقة: " + e.message); this.disabled = false; this.textContent = "سجّل الصفقة"; }
+        });
+      });
+    });
+    box.querySelectorAll("[data-vok]").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        b.disabled = true;
+        try { await API.setViewingStatus(b.getAttribute("data-vok"), "confirmed"); initMine(); }
+        catch (e) { b.disabled = false; toast("تعذر التأكيد: " + e.message); }
+      });
+    });
+    box.querySelectorAll("[data-vno]").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        b.disabled = true;
+        try { await API.setViewingStatus(b.getAttribute("data-vno"), "cancelled"); initMine(); }
+        catch (e) { b.disabled = false; toast("تعذر الإلغاء: " + e.message); }
+      });
+    });
+    box.querySelectorAll("[data-avail]").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        var id = b.getAttribute("data-avail");
+        var holder = document.getElementById("av-" + id);
+        if (!holder) return;
+        if (holder.style.display === "block") { holder.style.display = "none"; return; }
+        holder.style.display = "block";
+        var av = [];
+        try { av = await API.availability(id); } catch (e) {}
+        var days = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+        var have = {};
+        av.forEach(function (x) { have[x.weekday] = 1; });
+        var from = av.length ? String(av[0].from_time).slice(0, 5) : "10:00";
+        var to = av.length ? String(av[0].to_time).slice(0, 5) : "18:00";
+        holder.innerHTML = '<div class="card" style="padding:14px"><h4 style="margin:0 0 8px;color:var(--navy)">مواعيد المعاينة</h4>' +
+          '<div style="font-size:13px;color:var(--mut);margin-bottom:8px">حدد الأيام والساعات اللي تقدر تستقبل فيها معاينات، والمشتري يحجز من الشات في حدودها.</div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px">' + days.map(function (d, i) {
+            return '<label style="display:flex;gap:4px;align-items:center;font-size:14px"><input type="checkbox" data-day="' + i + '"' + (have[i] ? " checked" : "") + '>' + d + '</label>';
+          }).join("") + '</div>' +
+          '<div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap"><label style="font-size:14px">من <input type="time" data-from value="' + from + '"></label><label style="font-size:14px">إلى <input type="time" data-to value="' + to + '"></label></div>' +
+          '<button class="btn p sm" data-save-av="' + esc(id) + '">حفظ المواعيد</button></div>';
+        holder.querySelector("[data-save-av]").addEventListener("click", async function () {
+          var rows = [];
+          holder.querySelectorAll("[data-day]").forEach(function (c) {
+            if (!c.checked) return;
+            rows.push({ listing_id: id, user_id: s.user.id, weekday: Number(c.getAttribute("data-day")), from_time: holder.querySelector("[data-from]").value, to_time: holder.querySelector("[data-to]").value });
+          });
+          if (!rows.length) { toast("اختار يوم واحد على الأقل."); return; }
+          if (rows.some(function (r) { return !r.from_time || !r.to_time || r.from_time >= r.to_time; })) { toast("اتأكد إن وقت البداية قبل النهاية."); return; }
+          this.disabled = true; this.textContent = "بنحفظ…";
+          try { await API.saveAvailability(id, rows); toast("تم حفظ مواعيد المعاينة"); holder.innerHTML = '<div class="card" style="padding:14px;color:#1f7a4d;font-weight:700">تم حفظ مواعيد المعاينة.</div>'; }
+          catch (e) { toast("تعذر الحفظ: " + e.message); this.disabled = false; this.textContent = "حفظ المواعيد"; }
         });
       });
     });
@@ -910,6 +979,7 @@
       '<span style="font-size:13px;color:var(--mut)">' + esc((conv.listing && conv.listing.area) || "") + '</span></div>' +
       banner +
       '<div class="chatBody" id="chatBody"><div class="empty">بنحمّل الرسايل…</div></div>' +
+      '<div class="quickRow" id="bookRow" style="border-top:1px dashed var(--line);margin-top:8px;padding-top:10px"></div>' +
       '<div class="quickRow" id="quickRow">' +
         ['السعر النهائي كام؟','ممكن معاينة إمتى؟','الوحدة لسه متاحة؟','فيها تفاوض؟'].map(function (t) {
           return '<button type="button" class="chip" data-quick="' + esc(t) + '">' + esc(t) + '</button>';
@@ -932,6 +1002,46 @@
       } catch (e) { if (lastCount < 0) body.innerHTML = '<div class="empty">تعذر تحميل الرسايل: ' + esc(e.message) + '</div>'; }
     }
     await load();
+    var bookRow = document.getElementById("bookRow");
+    if (bookRow && conv.listing_id && conv.seller_id !== me) {
+      try {
+        var av = await API.availability(conv.listing_id);
+        if (av && av.length) {
+          bookRow.innerHTML = '<button type="button" class="btn o sm" id="bookBtn">📅 احجز معاينة</button>';
+          document.getElementById("bookBtn").addEventListener("click", async function () {
+            bookRow.innerHTML = '<div style="width:100%;color:var(--mut);font-size:13px">بنحمّل المواعيد المتاحة…</div>';
+            var taken = [];
+            try { (await API.takenViewings(conv.listing_id)).forEach(function (t) { taken.push(Date.parse(t.starts_at)); }); } catch (e) {}
+            var slots = [], now = Date.now();
+            for (var d = 0; d < 14 && slots.length < 12; d++) {
+              var day = new Date(); day.setHours(0, 0, 0, 0); day.setDate(day.getDate() + d);
+              var wd = day.getDay();
+              av.filter(function (x) { return Number(x.weekday) === wd; }).forEach(function (x) {
+                var fh = Number(String(x.from_time).slice(0, 2)), th = Number(String(x.to_time).slice(0, 2));
+                for (var h = fh; h < th && slots.length < 12; h++) {
+                  var t = new Date(day); t.setHours(h, 0, 0, 0);
+                  if (t.getTime() < now + 3600000) continue;
+                  if (taken.indexOf(t.getTime()) > -1) continue;
+                  slots.push(t);
+                }
+              });
+            }
+            if (!slots.length) { bookRow.innerHTML = '<div style="color:var(--mut);font-size:13px">مفيش مواعيد فاضية قريب. اكتب للبائع يقترح ميعاد.</div>'; return; }
+            bookRow.innerHTML = '<div style="width:100%;font-size:13px;color:var(--mut);margin-bottom:6px">اختار ميعاد المعاينة:</div>' +
+              slots.map(function (t) {
+                return '<button type="button" class="chip" data-slot="' + t.toISOString() + '">' + t.toLocaleString("ar-EG", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + '</button>';
+              }).join("");
+            bookRow.querySelectorAll("[data-slot]").forEach(function (b) {
+              b.addEventListener("click", async function () {
+                b.disabled = true; b.textContent = "بنحجز…";
+                try { await API.bookViewing(conv.listing_id, b.getAttribute("data-slot")); toast("تم حجز المعاينة، والبائع هيتأكد في الشات"); await load(); bookRow.innerHTML = ""; }
+                catch (e) { b.disabled = false; toast("تعذر الحجز: " + (String(e.message).indexOf("already") > -1 ? "الموعد ده اتحجز" : e.message)); }
+              });
+            });
+          });
+        }
+      } catch (e) {}
+    }
     document.querySelectorAll("[data-quick]").forEach(function (c) {
       c.addEventListener("click", function () {
         var inp = document.getElementById("chatInput");
