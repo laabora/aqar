@@ -423,6 +423,38 @@
   }
 
   /* ---------------- detail ---------------- */
+  function normArea(s) {
+    return String(s || "").replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); }).trim();
+  }
+  function areaPriceRow(p) {
+    if (!window.PRICE_INDEX || !window.PRICE_INDEX.rows) return null;
+    var rows = window.PRICE_INDEX.rows, a = normArea(p.area), c = normArea(p.city);
+    var hit = rows.filter(function (r) { return normArea(r.area) === a; })[0];
+    if (!hit && c) hit = rows.filter(function (r) { return normArea(r.gov) === c; })[0];
+    return hit || null;
+  }
+  function areaPpmHtml(p) {
+    var r = areaPriceRow(p);
+    if (!r || !p.size || !p.price) return "";
+    var unit = Math.round(Number(p.price) / Number(p.size));
+    var diff = (unit - r.mid) / r.mid;
+    var verdict, color;
+    if (Math.abs(diff) <= 0.1) { verdict = enMode() ? "close to the area average" : "\u0642\u0631\u064a\u0628 \u0645\u0646 \u0645\u062a\u0648\u0633\u0637 \u0627\u0644\u0645\u0646\u0637\u0642\u0629"; color = "#1f7a4d"; }
+    else if (diff > 0) { verdict = enMode() ? "above the area average" : "\u0623\u0639\u0644\u0649 \u0645\u0646 \u0645\u062a\u0648\u0633\u0637 \u0627\u0644\u0645\u0646\u0637\u0642\u0629"; color = "#a35b00"; }
+    else { verdict = enMode() ? "below the area average" : "\u0623\u0642\u0644 \u0645\u0646 \u0645\u062a\u0648\u0633\u0637 \u0627\u0644\u0645\u0646\u0637\u0642\u0629"; color = "#1f7a4d"; }
+    var pct = Math.round(Math.abs(diff) * 100);
+    var cur = enMode() ? " EGP" : " \u062c.\u0645";
+    return '<div class="note" style="margin:10px 0;font-size:12.5px;line-height:1.9">' +
+      '<b>' + (enMode() ? "Price per meter in " : "\u0633\u0639\u0631 \u0627\u0644\u0645\u062a\u0631 \u0641\u064a ") + esc(tArea(p.area)) + ':</b> ' +
+      money(r.mid) + cur + ' <span style="color:var(--mut)">(' + money(r.low) + ' \u2013 ' + money(r.high) + ')</span><br>' +
+      (enMode() ? "This unit: " : "\u0648\u062d\u062f\u062a\u0643: ") + money(unit) + (enMode() ? " EGP per meter" : " \u062c.\u0645 \u0644\u0644\u0645\u062a\u0631") +
+      ' \u00b7 <span style="color:' + color + ';font-weight:700">' + verdict + ' (' + arNum(pct) + '%)</span><br>' +
+      '<span style="color:var(--mut)">' + (enMode()
+        ? "Based on advertised asking prices in the area (" + r.ads + " ads), not a formal valuation. "
+        : "\u0645\u0628\u0646\u064a \u0639\u0644\u0649 \u0623\u0633\u0639\u0627\u0631 \u0625\u0639\u0644\u0627\u0646\u0627\u062a \u0645\u0639\u0644\u0646\u0629 \u0641\u064a \u0627\u0644\u0645\u0646\u0637\u0642\u0629 (" + arNum(r.ads) + " \u0625\u0639\u0644\u0627\u0646)\u060c \u0645\u0634 \u062a\u0642\u064a\u064a\u0645 \u0631\u0633\u0645\u064a. ") +
+      '<a href="estimate.html" style="color:var(--navy);font-weight:700">' + (enMode() ? "Full estimate" : "\u0627\u0644\u062a\u0642\u062f\u064a\u0631 \u0627\u0644\u062a\u0641\u0635\u064a\u0644\u064a") + '</a></span></div>';
+  }
+
   async function initDetail() {
     var id = new URLSearchParams(window.location.search).get("id");
     var root = document.getElementById("detailRoot");
@@ -482,6 +514,7 @@
         '<h1>' + esc(p.title) + '</h1>' +
         '<div style="color:var(--mut);font-size:14px">📍 ' + esc(tArea(p.area)) + (p.city ? " - " + esc(tArea(p.city)) : "") + '</div>' +
         '<div class="price">' + priceText(p) + '</div>' +
+        areaPpmHtml(p) +
         (favDropped(p) ? '<div class="note" style="margin:8px 0;background:#fdecf2;border-color:#f7c6d8">السعر نزل من ' + money(favAll()[p.id].price) + ' ج.م لـ ' + money(p.price) + ' ج.م من وقت ما ضفتها للمفضلة.</div>' : '') +
         '<div class="ref">' + esc(tArea(p.purpose)) + ' · ' + esc(tArea(p.type)) + (p.verified ? ' · <span style="color:#1f7a4d;font-weight:700">موثّق ✓</span>' : '') + ' <span id="viewCount" style="color:var(--mut)"></span></div>' +
         '<div id="sellerSeen" style="font-size:13px;color:var(--mut);margin-top:2px"></div>' +
