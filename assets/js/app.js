@@ -270,7 +270,7 @@
           res = await API.list({ area: state.area, purpose: state.purpose, type: state.type, beds: state.beds, sort: state.sort, limit: 60, minPrice: state.purpose === "إيجار" ? 0 : b.minPrice, maxPrice: state.purpose === "إيجار" ? 0 : b.maxPrice });
         } catch (e) { console.warn(e.message); }
       }
-      if (!res) { res = demoFilter(); usedDemo = true; }
+      if (!res || !res.items.length) { res = demoFilter(); usedDemo = true; }
       if (grid) grid.innerHTML = res.items.map(cardHtml).join("");
       if (countEl) countEl.textContent = res.items.length ? ("النتائج: " + res.total + " وحدة") : "";
       if (empty) empty.style.display = res.items.length ? "none" : "block";
