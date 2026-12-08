@@ -183,11 +183,50 @@
       img.src = url;
     });
   }
+  function stamp(blob) {
+    return new Promise(function (resolve) {
+      var url = URL.createObjectURL(blob);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var c = document.createElement("canvas");
+          c.width = img.naturalWidth;
+          c.height = img.naturalHeight;
+          var ctx = c.getContext("2d");
+          ctx.drawImage(img, 0, 0);
+          var w = c.width, h = c.height;
+          var fs = Math.max(14, Math.round(w * 0.026));
+          ctx.font = "700 " + fs + "px system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif";
+          ctx.textBaseline = "alphabetic";
+          var label = "الواحة للعقارات";
+          var pad = Math.round(fs * 0.7);
+          var tw = ctx.measureText(label).width;
+          var bx = pad;
+          var by = h - pad;
+          ctx.globalAlpha = 0.5;
+          ctx.fillStyle = "#0d2b47";
+          ctx.fillRect(bx - Math.round(pad * 0.5), by - fs * 1.25, tw + pad, fs * 1.6);
+          ctx.globalAlpha = 0.95;
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(label, bx, by - Math.round(fs * 0.15));
+          ctx.globalAlpha = 1;
+          URL.revokeObjectURL(url);
+          c.toBlob(function (b) { resolve(b || blob); }, "image/jpeg", 0.9);
+        } catch (e) {
+          URL.revokeObjectURL(url);
+          resolve(blob);
+        }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); resolve(blob); };
+      img.src = url;
+    });
+  }
   async function uploadImage(file) {
     if (!enabled) throw new Error("not configured");
     var s = await Auth.current();
     if (!s) throw new Error("signin required");
     var blob = await compress(file);
+    blob = await stamp(blob);
     var rand = Math.random().toString(36).slice(2, 10);
     var path = s.user.id + "/" + Date.now() + "-" + rand + ".jpg";
     var r = await fetch(BASE + "/storage/v1/object/" + BUCKET + "/" + path, {
