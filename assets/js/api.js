@@ -568,6 +568,12 @@
   window.API.submitOwnershipDoc = async function (listingId, path, note) {
     return await rest("ownership_docs", { method: "POST", body: { listing_id: listingId, file_path: path, note: note || null }, headers: { Prefer: "return=representation" } });
   };
+  window.API.sellerStats = async function () {
+    var rows = await rest("rpc/seller_listing_stats", { method: "POST", body: {} });
+    var o = {};
+    (rows || []).forEach(function (r) { o[r.listing_id] = { views: Number(r.views) || 0, contacts: Number(r.contacts) || 0 }; });
+    return o;
+  };
   window.API.myOwnershipDocs = async function () {
     return await rest("ownership_docs?select=id,listing_id,status,note,review_note,created_at&order=created_at.desc");
   };
