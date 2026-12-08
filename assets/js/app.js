@@ -234,6 +234,8 @@
     if (p.delivery) kv.push(["التسليم", p.delivery]);
     if (p.finishing) kv.push(["التشطيب", p.finishing]);
     if (p.price_unit) kv.push(["نوع السعر", p.price_unit]);
+    if (p.floor) kv.push(["الطابق", p.floor]);
+    kv.push(["الفرش", p.furnished ? "مفروشة" : "فاضية"]);
     kv.push(["تاريخ الإعلان", new Date(p.created_at || Date.now()).toLocaleDateString("ar-EG")]);
     root.innerHTML =
       '<div class="crumbs"><a href="index.html">الرئيسية</a> / <a href="properties.html">الوحدات</a> / ' + esc(p.type) + ' في ' + esc(p.area) + '</div>' +
@@ -330,6 +332,7 @@
           title: title, purpose: val("purpose") || "بيع", type: type, area: area, city: val("city"),
           price: Number(price), price_unit: val("price_unit"), beds: Number(val("beds") || 0),
           baths: Number(val("baths") || 0), size: Number(val("size") || 0),
+          floor: val("floor") || null, furnished: val("furnished") === "1",
           finishing: val("finishing"), delivery: val("delivery"),
           contact_name: val("contact_name"), contact_phone: val("contact_phone"),
           description: val("description"), images: urls, status: "published"
