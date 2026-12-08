@@ -553,6 +553,41 @@
   window.API.closeWanted = async function (id) {
     return await rest("wanted_posts?id=eq." + encodeURIComponent(id), { method: "PATCH", body: { status: "closed" }, headers: { Prefer: "return=representation" } });
   };
+  window.API.uploadOwnershipDoc = async function (file, listingId) {
+    var me = uid(); if (!me) throw new Error("signin required");
+    var blob = await window.API.compress(file, 1800, 0.85);
+    var path = me + "/" + listingId + "-" + Date.now() + ".jpg";
+    var r = await fetch(BASE + "/storage/v1/object/ownership-docs/" + path, {
+      method: "POST",
+      headers: { apikey: KEY, Authorization: "Bearer " + tok(), "Content-Type": "image/jpeg" },
+      body: blob
+    });
+    if (!r.ok) throw new Error("upload " + r.status + ": " + (await r.text()).slice(0, 200));
+    return path;
+  };
+  window.API.submitOwnershipDoc = async function (listingId, path, note) {
+    return await rest("ownership_docs", { method: "POST", body: { listing_id: listingId, file_path: path, note: note || null }, headers: { Prefer: "return=representation" } });
+  };
+  window.API.myOwnershipDocs = async function () {
+    return await rest("ownership_docs?select=id,listing_id,status,note,review_note,created_at&order=created_at.desc");
+  };
+  window.API.adminOwnershipDocs = async function () {
+    return await rest("ownership_docs?select=*,listing:listings(title,area)&order=created_at.desc&limit=100");
+  };
+  window.API.decideOwnershipDoc = async function (id, st, note) {
+    return await rest("rpc/decide_ownership_doc", { method: "POST", body: { p_id: id, p_status: st, p_note: note || null } });
+  };
+  window.API.ownershipDocUrl = async function (p) {
+    if (!p) return "";
+    var r = await fetch(BASE + "/storage/v1/object/sign/ownership-docs/" + p, {
+      method: "POST",
+      headers: { apikey: KEY, "Content-Type": "application/json", Authorization: "Bearer " + tok() },
+      body: JSON.stringify({ expiresIn: 3600 })
+    });
+    if (!r.ok) throw new Error("sign " + r.status);
+    var j = await r.json();
+    return BASE + "/storage/v1" + (j.signedURL || j.signedUrl || "");
+  };
   window.API.promotionPackages = async function () {
     return await rest("promotion_packages?select=*&order=sort.asc");
   };

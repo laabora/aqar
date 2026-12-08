@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="الواحة للعقارات">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="assets/css/style.css?v=20261209q">
+<link rel="stylesheet" href="assets/css/style.css?v=20261209r">
 <meta property="og:title" content="لوحة الإدارة | الواحة للعقارات">
 <meta property="og:description" content="مراجعة الإعلانات قبل النشر ومتابعة فواتير الصفقات.">
 <meta property="og:type" content="website">
@@ -47,6 +47,7 @@
         <a class="tab" href="#" data-pane="deals">الفواتير</a>
         <a class="tab" href="#" data-pane="chats">المحادثات</a>
         <a class="tab" href="#" data-pane="promos">طلبات الترويج</a>
+        <a class="tab" href="#" data-pane="docs">توثيق الملكية</a>
       </div>
       <button class="btn o sm" type="button" id="settingsBtn" style="flex:none">⚙ إعدادات الباقات</button>
     </div>
@@ -138,6 +139,55 @@
             if (window.toast) window.toast("تم الحفظ");
             showPane("packages");
           } catch (e) { b.disabled = false; if (window.toast) window.toast("تعذر الحفظ: " + e.message, "err"); }
+        });
+      });
+      return;
+    }
+    if (pane === "docs") {
+      var docs = [];
+      try { docs = await window.API.adminOwnershipDocs(); } catch (e) { box.innerHTML = '<div class="empty">تعذر التحميل: ' + e.message + '</div>'; return; }
+      if (!docs.length) { box.innerHTML = '<div class="empty">مفيش مستندات مرفوعة لسه.</div>'; return; }
+      box.innerHTML = '<div class="card"><h3 style="margin-bottom:10px">توثيق الملكية (' + docs.length + ')</h3>' +
+        docs.map(function (d) {
+          var st = d.status === "approved" ? '<span class="bdg" style="background:#1f7a4d;color:#fff">موثّق</span>'
+            : d.status === "rejected" ? '<span class="bdg" style="background:#b42318;color:#fff">مرفوض</span>'
+            : '<span class="bdg gold">قيد المراجعة</span>';
+          return '<div style="border-bottom:1px solid var(--line);padding:10px 0">' +
+            '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>' + esc((d.listing && d.listing.title) || "وحدة") + '</b>' + st + '</div>' +
+            '<div style="font-size:13px;color:var(--mut)">' + esc((d.listing && d.listing.area) || "") + ' · ' + arDT(d.created_at) + '</div>' +
+            '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">' +
+              '<button class="btn o sm" data-docview="' + d.id + '">اعرض المستند</button>' +
+              (d.status !== "approved" ? '<button class="btn g sm" data-docok="' + d.id + '">توثيق</button>' : '') +
+              (d.status !== "rejected" ? '<button class="btn o sm" data-docno="' + d.id + '">رفض</button>' : '') +
+            '</div>' +
+            (d.review_note ? '<div style="font-size:12.5px;color:var(--mut)">ملاحظة: ' + esc(d.review_note) + '</div>' : '') +
+            '<div class="docprev" id="dp-' + d.id + '"></div></div>';
+        }).join("") + '</div>';
+      box.querySelectorAll("[data-docview]").forEach(function (b) {
+        b.addEventListener("click", async function () {
+          var id = b.getAttribute("data-docview");
+          var row = docs.filter(function (x) { return x.id === id; })[0];
+          var holder = document.getElementById("dp-" + id);
+          b.disabled = true;
+          try {
+            var u = await window.API.ownershipDocUrl(row.file_path);
+            holder.innerHTML = '<a href="' + u + '" target="_blank"><img src="' + u + '" alt="" style="max-width:320px;border-radius:10px;margin-top:8px"></a>';
+          } catch (e) { holder.textContent = "تعذر فتح المستند: " + e.message; }
+          b.disabled = false;
+        });
+      });
+      box.querySelectorAll("[data-docok]").forEach(function (b) {
+        b.addEventListener("click", async function () {
+          b.disabled = true;
+          try { await window.API.decideOwnershipDoc(b.getAttribute("data-docok"), "approved", null); if (window.toast) window.toast("تم توثيق الوحدة"); showPane("docs"); }
+          catch (e) { b.disabled = false; if (window.toast) window.toast("تعذر: " + e.message, "err"); }
+        });
+      });
+      box.querySelectorAll("[data-docno]").forEach(function (b) {
+        b.addEventListener("click", async function () {
+          b.disabled = true;
+          try { await window.API.decideOwnershipDoc(b.getAttribute("data-docno"), "rejected", null); if (window.toast) window.toast("تم الرفض"); showPane("docs"); }
+          catch (e) { b.disabled = false; if (window.toast) window.toast("تعذر: " + e.message, "err"); }
         });
       });
       return;
@@ -280,9 +330,9 @@ document.addEventListener("click", async function (e) {
   </div>
   <div class="bottom"><span>© <span id="year">2026</span> <span data-site="brand">الواحة للعقارات</span> - جميع الحقوق محفوظة</span></div>
 </div></footer>
-<script src="assets/js/config.js?v=20261209q"></script>
-<script src="assets/js/api.js?v=20261209q"></script>
-<script src="assets/js/data.js?v=20261209q"></script>
-<script src="assets/js/app.js?v=20261209q"></script>
+<script src="assets/js/config.js?v=20261209r"></script>
+<script src="assets/js/api.js?v=20261209r"></script>
+<script src="assets/js/data.js?v=20261209r"></script>
+<script src="assets/js/app.js?v=20261209r"></script>
 </body>
 </html>

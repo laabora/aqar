@@ -506,6 +506,16 @@
         if (el && sp && sp.last_seen_at) el.textContent = "صاحب الإعلان ظهر على الموقع " + agoText(sp.last_seen_at);
       });
     }
+    if (p.verified) {
+      var h1 = root.querySelector("h1");
+      if (h1) {
+        var vb = document.createElement("span");
+        vb.className = "bdg";
+        vb.style.cssText = "background:#1f7a4d;color:#fff;margin-inline-start:8px;vertical-align:middle;font-size:12px";
+        vb.textContent = "✓ موثّقة الملكية";
+        h1.appendChild(vb);
+      }
+    }
     if (window.L && window.GEO) {
       var mapCard = document.createElement("div");
       mapCard.className = "card";
@@ -744,12 +754,14 @@
           expiry + '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn g sm" style="flex:1" data-sold="' + esc(p.id) + '" data-title="' + esc(p.title) + '" data-price="' + esc(p.price) + '">تم البيع</button>' +
           (p.status === "published" ? '<button class="btn o sm" data-promote="' + esc(p.id) + '" data-title="' + esc(p.title) + '">روّج إعلانك ★</button>' : '') +
           (p.status === "published" ? '<button class="btn o sm" data-avail="' + esc(p.id) + '">مواعيد المعاينة</button>' : '') +
+          (p.status === "published" ? '<button class="btn o sm" data-doc="' + esc(p.id) + '">📄 وثّق الملكية</button>' : '') +
           '<button class="btn o sm" data-edit="' + esc(p.id) + '">تعديل السعر</button>' +
           '<button class="btn o sm" data-del="' + esc(p.id) + '">حذف</button></div>' +
           '<div class="saleForm" id="sf-' + esc(p.id) + '" style="display:none"></div>' +
           '<div class="editForm" id="ef-' + esc(p.id) + '" style="display:none"></div>' +
           '<div class="promoForm" id="pf-' + esc(p.id) + '" style="display:none"></div>' +
-          '<div class="availForm" id="av-' + esc(p.id) + '" style="display:none"></div></div>';
+          '<div class="availForm" id="av-' + esc(p.id) + '" style="display:none"></div>' +
+          '<div class="docForm" id="dc-' + esc(p.id) + '" style="display:none"></div></div>';
       }).join("") + '</div>';
     }
     var offersHtml = "";
@@ -887,6 +899,49 @@
             });
             initMine();
           } catch (e) { toast("تعذر تسجيل الصفقة: " + e.message); this.disabled = false; this.textContent = "سجّل الصفقة"; }
+        });
+      });
+    });
+    box.querySelectorAll("[data-doc]").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        var id = b.getAttribute("data-doc");
+        var holder = document.getElementById("dc-" + id);
+        if (!holder) return;
+        if (holder.style.display === "block") { holder.style.display = "none"; return; }
+        holder.style.display = "block";
+        holder.innerHTML = '<div class="card" style="padding:14px"><div style="color:var(--mut);font-size:13px">بنحمّل…</div></div>';
+        var mine = [];
+        try { mine = await API.myOwnershipDocs(); } catch (e) {}
+        var row = (mine || []).filter(function (x) { return x.listing_id === id; })[0];
+        var statusLine = row
+          ? '<div class="note" style="margin:0 0 10px;font-size:13px">' +
+            (row.status === "approved" ? "تم توثيق ملكية الوحدة ✓"
+              : row.status === "rejected" ? ("التوثيق اترفض" + (row.review_note ? ": " + esc(row.review_note) : ""))
+              : "المستند قيد مراجعة الإدارة") + '</div>'
+          : "";
+        holder.innerHTML = '<div class="card" style="padding:14px">' +
+          '<h4 style="margin:0 0 8px;color:var(--navy)">توثيق ملكية الوحدة</h4>' +
+          '<div style="font-size:13px;color:var(--mut);margin-bottom:10px">ارفع صورة العقد أو مستند الملكية. المستند بيشوفه الأدمن بس، ومش بيظهر لأي زائر ولا بيتبعت لحد.</div>' +
+          statusLine +
+          '<input type="file" id="docFile-' + id + '" accept="image/*" style="display:none">' +
+          '<button class="btn p sm" data-docpick="' + id + '">اختار صورة المستند</button>' +
+          '<span id="docMsg-' + id + '" style="margin-inline-start:10px;font-size:13px"></span></div>';
+        holder.querySelector("[data-docpick]").addEventListener("click", function () {
+          document.getElementById("docFile-" + id).click();
+        });
+        document.getElementById("docFile-" + id).addEventListener("change", async function () {
+          var f = this.files && this.files[0];
+          if (!f) return;
+          var msg = document.getElementById("docMsg-" + id);
+          msg.textContent = "بنرفع المستند…";
+          try {
+            var path = await API.uploadOwnershipDoc(f, id);
+            await API.submitOwnershipDoc(id, path, null);
+            msg.textContent = "وصل، والإدارة هتراجعه.";
+            toast("تم إرسال المستند للمراجعة");
+          } catch (e) {
+            msg.textContent = "تعذر الرفع: " + e.message;
+          }
         });
       });
     });
