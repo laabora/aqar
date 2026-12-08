@@ -164,3 +164,16 @@ footer .bottom{border-top:1px solid #1b344b;margin-top:24px;padding-top:16px;fon
 .tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .mine-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 #authSlot a{padding:9px 14px}
+
+/* ---------- invoice / admin ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{padding:9px 8px;text-align:right;border-bottom:1px solid #eee9e0;white-space:nowrap}
+.tbl th{background:#faf8f4;color:var(--navy);font-size:13px}
+.invoice{background:#fff;border:1px solid #e6e2da;border-radius:16px;padding:26px;max-width:760px;margin:18px auto}
+.inv-head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:2px solid var(--navy);padding-bottom:14px;margin-bottom:18px}
+.inv-head b{color:var(--navy);font-size:19px}
+.inv-meta{font-size:13.5px;color:var(--mut);text-align:left}
+.inv-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed #e9e5dd;font-size:15px}
+.inv-total{display:flex;justify-content:space-between;gap:10px;margin-top:14px;padding:14px;background:#f6f4ef;border-radius:12px;font-weight:800;font-size:18px;color:var(--navy)}
+.inv-note{font-size:13px;color:var(--mut);margin-top:14px}
+@media print{.demo,header,footer,.float,.no-print{display:none!important}body{background:#fff}.invoice{border:0;padding:0;max-width:none;margin:0}}

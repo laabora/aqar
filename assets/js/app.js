@@ -336,30 +336,115 @@
     });
   }
 
-  /* ---------------- my listings ---------------- */
+  /* ---------------- my listings + deals ---------------- */
+  function dealRow(d, rate) {
+    var st = d.status === "paid" ? '<span class="bdg" style="background:#1f7a4d">مدفوع</span>'
+      : d.status === "waived" ? '<span class="bdg" style="background:#6b7280">معفي</span>'
+      : '<span class="bdg gold">غير مدفوع</span>';
+    return '<tr>' +
+      '<td>' + new Date(d.created_at).toLocaleDateString("ar-EG") + '</td>' +
+      '<td>' + esc(d.listing_title || "—") + '</td>' +
+      '<td>' + money(d.sale_price) + ' ج.م</td>' +
+      '<td>' + d.commission_rate + '%</td>' +
+      '<td><b>' + money(d.commission_amount) + ' ج.م</b></td>' +
+      '<td>' + st + '</td>' +
+      '<td>' + (d.status === "unpaid" ? '<button class="btn o sm" data-pay="' + esc(d.id) + '">علّم كمدفوع</button>' : '<span style="color:var(--mut);font-size:13px">تم</span>') + '</td>' +
+    '</tr>';
+  }
   async function initMine() {
     var box = document.getElementById("mineList");
     if (!box) return;
     var s = await API.Auth.current();
-    if (!s) { box.innerHTML = '<div class="empty">لازم تدخل الأول.<br><a class="btn p" style="margin-top:12px" href="login.html?next=my-listings.html">دخول / تسجيل</a></div>'; return; }
-    var me = document.getElementById("meEmail");
-    if (me) me.textContent = s.user.email || "";
-    var items = [];
-    try { items = await API.mine(); } catch (e) { box.innerHTML = '<div class="empty">تعذر تحميل إعلاناتك: ' + esc(e.message) + '</div>'; return; }
-    if (!items.length) {
-      box.innerHTML = '<div class="empty">مفيش إعلانات لسه.<br><a class="btn p" style="margin-top:12px" href="add-listing.html">أضف وحدتك الأولى</a></div>';
+    if (!s) {
+      box.innerHTML = '<div class="empty">لازم تدخل الأول.<br><a class="btn p" style="margin-top:12px" href="login.html?next=my-listings.html">دخول / تسجيل</a></div>';
       return;
     }
-    box.innerHTML = '<div class="grid g3">' + items.map(function (p) {
-      return '<div style="display:flex;flex-direction:column;gap:8px">' + cardHtml(p) +
-        '<button class="btn o sm" data-del="' + esc(p.id) + '">حذف الإعلان</button></div>';
-    }).join("") + '</div>';
+    var me = document.getElementById("meEmail");
+    if (me) me.textContent = s.user.email || "";
+    var rate = 1;
+    try { rate = await API.getCommissionRate(); } catch (e) {}
+    var items = [], deals = [];
+    try { items = await API.mine(); } catch (e) { box.innerHTML = '<div class="empty">تعذر تحميل إعلاناتك: ' + esc(e.message) + '</div>'; return; }
+    try { deals = await API.myDeals(); } catch (e) { console.warn(e.message); }
+
+    var totalSales = deals.reduce(function (a, d) { return a + Number(d.sale_price || 0); }, 0);
+    var totalComm = deals.reduce(function (a, d) { return a + Number(d.commission_amount || 0); }, 0);
+    var paidComm = deals.filter(function (d) { return d.status === "paid"; }).reduce(function (a, d) { return a + Number(d.commission_amount || 0); }, 0);
+    var dueComm = Math.max(0, totalComm - paidComm);
+
+    var summary =
+      '<div class="grid g4" style="margin-bottom:18px">' +
+        '<div class="card" style="text-align:center"><div class="price" style="font-size:20px">' + money(totalSales) + '</div><div style="font-size:13px;color:var(--mut)">إجمالي المبيعات المسجلة (ج.م)</div></div>' +
+        '<div class="card" style="text-align:center"><div class="price" style="font-size:20px">' + money(totalComm) + '</div><div style="font-size:13px;color:var(--mut)">إجمالي نسبة الموقع (ج.م)</div></div>' +
+        '<div class="card" style="text-align:center"><div class="price" style="font-size:20px;color:#1f7a4d">' + money(paidComm) + '</div><div style="font-size:13px;color:var(--mut)">مدفوع</div></div>' +
+        '<div class="card" style="text-align:center"><div class="price" style="font-size:20px;color:#a35b00">' + money(dueComm) + '</div><div style="font-size:13px;color:var(--mut)">متبقي مستحق</div></div>' +
+      '</div>' +
+      '<div class="note" style="margin-bottom:18px">نسبة الموقع الحالية: <b>' + rate + '%</b> من سعر البيع. بتتسجل على كل صفقة بسعر وقت التسجيل، وتقدر تعدّلها لكل صفقة لو اتفقت على غير كده.</div>';
+
+    var dealsHtml = '<div class="card" style="margin-bottom:22px"><h3 style="margin-bottom:10px">تقرير الصفقات</h3>' +
+      (deals.length ? '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>التاريخ</th><th>الوحدة</th><th>سعر البيع</th><th>النسبة</th><th>المستحق</th><th>الحالة</th><th></th></tr></thead><tbody>' +
+        deals.map(function (d) { return dealRow(d, rate); }).join("") + '</tbody></table></div>'
+        : '<p style="color:var(--mut)">مفيش صفقات مسجلة. لما تبيع وحدة، اضغط «تم البيع» على الإعلان وسجّل السعر، والنسبة هتتحسب وتظهر هنا.</p>') +
+      '</div>';
+
+    var listHtml = '<h3 style="margin:6px 0 12px;color:var(--navy)">إعلاناتي (' + items.length + ')</h3>';
+    if (!items.length) {
+      listHtml += '<div class="empty">مفيش إعلانات لسه.<br><a class="btn p" style="margin-top:12px" href="add-listing.html">أضف وحدتك الأولى</a></div>';
+    } else {
+      listHtml += '<div class="grid g3">' + items.map(function (p) {
+        return '<div style="display:flex;flex-direction:column;gap:8px">' + cardHtml(p) +
+          '<div style="display:flex;gap:6px"><button class="btn g sm" style="flex:1" data-sold="' + esc(p.id) + '" data-title="' + esc(p.title) + '" data-price="' + esc(p.price) + '">تم البيع</button>' +
+          '<button class="btn o sm" data-del="' + esc(p.id) + '">حذف</button></div>' +
+          '<div class="saleForm" id="sf-' + esc(p.id) + '" style="display:none"></div></div>';
+      }).join("") + '</div>';
+    }
+    box.innerHTML = summary + dealsHtml + listHtml;
+
+    box.querySelectorAll("[data-pay]").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        b.disabled = true;
+        try { await API.updateDeal(b.getAttribute("data-pay"), { status: "paid" }); initMine(); }
+        catch (e) { alert("تعذر التحديث: " + e.message); b.disabled = false; }
+      });
+    });
     box.querySelectorAll("[data-del]").forEach(function (b) {
       b.addEventListener("click", async function () {
         if (!confirm("متأكد إنك عايز تحذف الإعلان؟ الخطوة دي مش بترجع.")) return;
         b.disabled = true; b.textContent = "بنحذف…";
         try { await API.remove(b.getAttribute("data-del")); initMine(); }
-        catch (e) { alert("تعذر الحذف: " + e.message); b.disabled = false; b.textContent = "حذف الإعلان"; }
+        catch (e) { alert("تعذر الحذف: " + e.message); b.disabled = false; b.textContent = "حذف"; }
+      });
+    });
+    box.querySelectorAll("[data-sold]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var id = b.getAttribute("data-sold");
+        var holder = document.getElementById("sf-" + id);
+        if (!holder) return;
+        if (holder.style.display === "block") { holder.style.display = "none"; return; }
+        holder.style.display = "block";
+        holder.innerHTML =
+          '<div class="card" style="padding:14px">' +
+            '<div class="field" style="margin-bottom:8px"><label>سعر البيع النهائي (ج.م)</label><input class="salePrice" type="number" min="1" value="' + esc(b.getAttribute("data-price")) + '"></div>' +
+            '<div class="field" style="margin-bottom:8px"><label>نسبة الموقع %</label><input class="saleRate" type="number" min="0" max="20" step="0.1" value="' + rate + '"></div>' +
+            '<div class="field" style="margin-bottom:8px"><label>اسم المشتري (اختياري)</label><input class="saleBuyer" type="text"></div>' +
+            '<div class="field" style="margin-bottom:10px"><label>رقم المشتري (اختياري)</label><input class="salePhone" type="tel"></div>' +
+            '<button class="btn p sm" style="width:100%" data-save="' + esc(id) + '" data-ltitle="' + esc(b.getAttribute("data-title")) + '">سجّل الصفقة</button>' +
+          '</div>';
+        holder.querySelector("[data-save]").addEventListener("click", async function () {
+          var price = Number(holder.querySelector(".salePrice").value);
+          var r = Number(holder.querySelector(".saleRate").value);
+          if (!price || price <= 0) { alert("اكتب سعر البيع."); return; }
+          this.disabled = true; this.textContent = "بنحفظ…";
+          try {
+            await API.createDeal({
+              seller_id: s.user.id, listing_id: id, listing_title: this.getAttribute("data-ltitle"),
+              sale_price: price, commission_rate: r,
+              buyer_name: holder.querySelector(".saleBuyer").value.trim(),
+              buyer_phone: holder.querySelector(".salePhone").value.trim(), status: "unpaid"
+            });
+            initMine();
+          } catch (e) { alert("تعذر تسجيل الصفقة: " + e.message); this.disabled = false; this.textContent = "سجّل الصفقة"; }
+        });
       });
     });
   }

@@ -198,3 +198,93 @@
     uploadImage: uploadImage, compress: compress
   };
 })();
+
+/* ===== نسبة الموقع / الصفقات ===== */
+(function () {
+  var cfg = window.SUPABASE_CONFIG || {};
+  var BASE = (cfg.url || "").replace(/\/$/, "");
+  var KEY = cfg.anonKey || "";
+  function token() {
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem("aqar_session_v1") || "null"); } catch (e) {}
+    return (s && s.access_token) || KEY;
+  }
+  function hdr(extra) {
+    var h = { apikey: KEY, Authorization: "Bearer " + token() };
+    if (extra) Object.keys(extra).forEach(function (k) { h[k] = extra[k]; });
+    return h;
+  }
+  async function rest(path, opts) {
+    opts = opts || {};
+    var r = await fetch(BASE + "/rest/v1/" + path, {
+      method: opts.method || "GET", headers: hdr(opts.headers),
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+    var t = await r.text();
+    if (!r.ok) throw new Error("api " + r.status + ": " + t.slice(0, 250));
+    return t ? JSON.parse(t) : null;
+  }
+  if (!window.API) window.API = {};
+  window.API.getCommissionRate = async function () {
+    if (!BASE || !KEY) throw new Error("not configured");
+    var rows = await rest("app_settings?key=eq.commission_rate&limit=1");
+    var v = rows && rows[0] ? Number(rows[0].value) : 1;
+    return isFinite(v) ? v : 1;
+  };
+  window.API.createDeal = async function (d) {
+    if (!BASE || !KEY) throw new Error("not configured");
+    var rows = await rest("deals", { method: "POST", body: d, headers: { Prefer: "return=representation" } });
+    return rows && rows[0];
+  };
+  window.API.myDeals = async function () {
+    if (!BASE || !KEY) throw new Error("not configured");
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem("aqar_session_v1") || "null"); } catch (e) {}
+    if (!s) return [];
+    return await rest("deals?select=*&seller_id=eq." + encodeURIComponent(s.user.id) + "&order=created_at.desc&limit=200");
+  };
+  window.API.updateDeal = async function (id, patch) {
+    if (!BASE || !KEY) throw new Error("not configured");
+    var rows = await rest("deals?id=eq." + encodeURIComponent(id), { method: "PATCH", body: patch, headers: { Prefer: "return=representation" } });
+    return rows && rows[0];
+  };
+})();
+
+/* ===== فواتير / لوحة صاحب الموقع ===== */
+(function () {
+  var cfg = window.SUPABASE_CONFIG || {};
+  var BASE = (cfg.url || "").replace(/\/$/, "");
+  var KEY = cfg.anonKey || "";
+  function tok() {
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem("aqar_session_v1") || "null"); } catch (e) {}
+    return { t: (s && s.access_token) || KEY, uid: s && s.user && s.user.id };
+  }
+  async function rest(path, opts) {
+    opts = opts || {};
+    var t = tok();
+    var r = await fetch(BASE + "/rest/v1/" + path, {
+      method: opts.method || "GET",
+      headers: Object.assign({ apikey: KEY, Authorization: "Bearer " + t.t }, opts.headers || {}),
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+    var txt = await r.text();
+    if (!r.ok) throw new Error("api " + r.status + ": " + txt.slice(0, 250));
+    return txt ? JSON.parse(txt) : null;
+  }
+  window.API.getDeal = async function (id) {
+    var rows = await rest("deals?select=*&id=eq." + encodeURIComponent(id) + "&limit=1");
+    return rows && rows[0];
+  };
+  window.API.isAdmin = async function () {
+    var t = tok();
+    if (!t.uid) return false;
+    try {
+      var rows = await rest("app_admins?select=user_id&user_id=eq." + encodeURIComponent(t.uid));
+      return !!(rows && rows.length);
+    } catch (e) { return false; }
+  };
+  window.API.allDeals = async function () {
+    return await rest("deals?select=*&order=created_at.desc&limit=500");
+  };
+})();
