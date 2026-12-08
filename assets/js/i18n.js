@@ -28,7 +28,6 @@
     "الواحة للعقارات | شقق وفيلات ومكاتب للبيع والإيجار في مصر": "Al Waha Real Estate | Apartments, villas and offices for sale and rent in Egypt",
     "بيع وشراء وتأجير وإدارة العقارات. بنمشي معاك من أول المعاينة لحد تسليم المفتاح وتوثيق العقد.": "Buying, selling, renting and property management. We stay with you from the first viewing to the handover and the registered contract.",
     "بيع · شراء · إيجار · إدارة أملاك": "Sales · Purchases · Rentals · Property management",
-    "و": "and",
     "بحث": "Search",
     "ابحث عن وحدة": "Search for a property",
     "المنطقة": "Area",
@@ -126,11 +125,7 @@
     "معاينة مجانية": "Free viewing",
     "متابعة": "Follow-up",
     "مقالات": "Articles",
-    "تواصل": "Contact",
-    "وحدات للبيع": "For sale",
-    "وحدات للإيجار": "For rent",
     "قدّر سعر وحدتك": "Estimate your property price",
-    "مطلوب وحدة": "Wanted",
     "وحدات سكنية": "Residential units",
 
     /* ---------- properties list ---------- */
@@ -176,7 +171,21 @@
 
     /* ---------- card ---------- */
     "كارت وحدة": "Property card",
-    "رجوع للوحدة": "Back to the property"
+    "رجوع للوحدة": "Back to the property",
+    "- جميع الحقوق محفوظة": "All rights reserved",
+    "أضف وحدتك": "List your property",
+    "تقسيط على سنوات": "Instalments over years",
+    "كل الأنواع": "All types",
+    "عمارة": "Building",
+    "مخزن": "Storehouse",
+    "توين هاوس": "Twin house",
+    "رخصة وعقد وتوثيق": "Licence, contract and registration",
+    "من المعاينة لحد المفتاح": "From the viewing to the key",
+    "تسويق عقاري": "Property marketing",
+    "🔔 احفظ البحث ده": "🔔 Save this search",
+    "🗺️ اعرض على الخريطة": "🗺️ Show on the map",
+    "/ المفضلة": "/ Favorites",
+    "مبني على أسعار إعلانات معلنة (مش أسعار صفقات مقفولة)، آخر تحديث للبيانات ٨ ديسمبر ٢٠٢٦. الرقم مش تقييم رسمي ومش بديل عن معاينة الوحدة ومراجعة المستندات. السعر النهائي بيتحدد بالتفاوض وحالة الوحدة.": "Based on advertised asking prices (not closed deal prices); data last updated 8 December 2026. This figure is not a formal valuation and does not replace viewing the unit and reviewing its documents. The final price depends on negotiation and the condition of the unit.",
   };
 
   window.EN_DICT = D;
