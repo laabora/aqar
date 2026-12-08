@@ -448,10 +448,10 @@
       '<b>' + (enMode() ? "Price per meter in " : "\u0633\u0639\u0631 \u0627\u0644\u0645\u062a\u0631 \u0641\u064a ") + esc(tArea(p.area)) + ':</b> ' +
       money(r.mid) + cur + ' <span style="color:var(--mut)">(' + money(r.low) + ' \u2013 ' + money(r.high) + ')</span><br>' +
       (enMode() ? "This unit: " : "\u0648\u062d\u062f\u062a\u0643: ") + money(unit) + (enMode() ? " EGP per meter" : " \u062c.\u0645 \u0644\u0644\u0645\u062a\u0631") +
-      ' \u00b7 <span style="color:' + color + ';font-weight:700">' + verdict + ' (' + arNum(pct) + '%)</span><br>' +
+      ' \u00b7 <span style="color:' + color + ';font-weight:700">' + verdict + ' (' + pct + '%)</span><br>' +
       '<span style="color:var(--mut)">' + (enMode()
         ? "Based on advertised asking prices in the area (" + r.ads + " ads), not a formal valuation. "
-        : "\u0645\u0628\u0646\u064a \u0639\u0644\u0649 \u0623\u0633\u0639\u0627\u0631 \u0625\u0639\u0644\u0627\u0646\u0627\u062a \u0645\u0639\u0644\u0646\u0629 \u0641\u064a \u0627\u0644\u0645\u0646\u0637\u0642\u0629 (" + arNum(r.ads) + " \u0625\u0639\u0644\u0627\u0646)\u060c \u0645\u0634 \u062a\u0642\u064a\u064a\u0645 \u0631\u0633\u0645\u064a. ") +
+        : "\u0645\u0628\u0646\u064a \u0639\u0644\u0649 \u0623\u0633\u0639\u0627\u0631 \u0625\u0639\u0644\u0627\u0646\u0627\u062a \u0645\u0639\u0644\u0646\u0629 \u0641\u064a \u0627\u0644\u0645\u0646\u0637\u0642\u0629 (" + r.ads + " \u0625\u0639\u0644\u0627\u0646)\u060c \u0645\u0634 \u062a\u0642\u064a\u064a\u0645 \u0631\u0633\u0645\u064a. ") +
       '<a href="estimate.html" style="color:var(--navy);font-weight:700">' + (enMode() ? "Full estimate" : "\u0627\u0644\u062a\u0642\u062f\u064a\u0631 \u0627\u0644\u062a\u0641\u0635\u064a\u0644\u064a") + '</a></span></div>';
   }
 
