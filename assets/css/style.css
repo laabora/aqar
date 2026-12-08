@@ -211,7 +211,7 @@ footer .bottom{border-top:1px solid #1b344b;margin-top:24px;padding-top:16px;fon
 
 /* mobile header: account buttons live in the burger menu */
 @media(max-width:1099px){
-  .hact #authSlot{display:none}
+  .hact #authSlot{display:none!important}
   .mnav-account{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px;border-bottom:1px solid #f2f0eb}
   .mnav-account a{display:inline-flex!important;padding:9px 12px!important;border:1px solid var(--line)!important;border-radius:10px}
 }
