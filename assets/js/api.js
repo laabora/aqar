@@ -513,7 +513,22 @@
       body: blob
     });
     if (!r.ok) throw new Error("upload " + r.status + ": " + (await r.text()).slice(0, 200));
-    return BASE + "/storage/v1/object/public/transfer-proofs/" + path;
+    return path;
+  };
+  window.API.proofSignedUrl = async function (p) {
+    if (!p) return "";
+    var path = String(p);
+    var i = path.indexOf("/transfer-proofs/");
+    if (i > -1) path = path.slice(i + "/transfer-proofs/".length);
+    var r = await fetch(BASE + "/storage/v1/object/sign/transfer-proofs/" + path, {
+      method: "POST",
+      headers: { apikey: KEY, "Content-Type": "application/json", Authorization: "Bearer " + tok() },
+      body: JSON.stringify({ expiresIn: 3600 })
+    });
+    if (!r.ok) throw new Error("sign " + r.status);
+    var j = await r.json();
+    var u = j.signedURL || j.signedUrl || "";
+    return BASE + "/storage/v1" + u.replace(/^\/storage\/v1/, "");
   };
   window.API.submitProof = async function (dealId, url) {
     return await rest("rpc/submit_transfer_proof", { method: "POST", body: { p_deal: dealId, p_url: url } });
