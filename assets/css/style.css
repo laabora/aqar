@@ -246,3 +246,7 @@ footer .bottom{border-top:1px solid #1b344b;margin-top:24px;padding-top:16px;fon
 .more-panel{position:absolute;top:calc(100% + 8px);inset-inline-end:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px #0d2b471f;padding:6px;min-width:172px;display:grid;gap:2px;z-index:60}
 .more-panel a{padding:9px 12px;border-radius:8px;font-size:15px;color:#2b3a47;white-space:nowrap}
 .more-panel a:hover,.more-panel a.on{background:#f1efe9;color:var(--navy)}
+
+/* honest note under catalogue headings */
+.catalog-note{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:#7b8794;margin-top:6px;background:#f7f5f0;border:1px solid #eee9e0;border-radius:999px;padding:5px 12px}
+.catalog-note::before{content:"i";display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#dfe5ea;color:#43525f;font-size:10px;font-weight:700;font-style:italic}
