@@ -503,7 +503,12 @@
     });
     box.querySelectorAll("[data-acc]").forEach(function (b) {
       b.addEventListener("click", async function () {
-        if (!confirm("لو قبلت العرض، هتتسجل صفقة وتتفتح فاتورة عمولة الموقع. متأكد؟")) return;
+        if (b.getAttribute("data-armed") !== "1") {
+          b.setAttribute("data-armed", "1");
+          b.textContent = "متأكد؟ اضغط تاني";
+          b.classList.add("g");
+          return;
+        }
         b.disabled = true; b.textContent = "بنقبل…";
         try {
           var d = await API.acceptOffer(b.getAttribute("data-acc"));
