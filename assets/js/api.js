@@ -135,6 +135,7 @@
     var s = await Auth.current();
     if (!s) throw new Error("signin required");
     payload.user_id = s.user.id;
+    payload.status = 'pending';
     var r = await rest("listings", { method: "POST", body: payload, headers: { Prefer: "return=representation" } });
     return r.data && r.data[0];
   }
@@ -286,5 +287,38 @@
   };
   window.API.allDeals = async function () {
     return await rest("deals?select=*&order=created_at.desc&limit=500");
+  };
+})();
+
+/* ===== مراجعة الإعلانات (صاحب الموقع) ===== */
+(function () {
+  var cfg = window.SUPABASE_CONFIG || {};
+  var BASE = (cfg.url || "").replace(/\/$/, "");
+  var KEY = cfg.anonKey || "";
+  function tok() {
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem("aqar_session_v1") || "null"); } catch (e) {}
+    return (s && s.access_token) || KEY;
+  }
+  async function rest(path, opts) {
+    opts = opts || {};
+    var r = await fetch(BASE + "/rest/v1/" + path, {
+      method: opts.method || "GET",
+      headers: Object.assign({ apikey: KEY, Authorization: "Bearer " + tok() }, opts.headers || {}),
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+    var t = await r.text();
+    if (!r.ok) throw new Error("api " + r.status + ": " + t.slice(0, 250));
+    return t ? JSON.parse(t) : null;
+  }
+  window.API.adminListings = async function (status) {
+    return await rest("listings?select=*&status=eq." + encodeURIComponent(status) + "&order=created_at.desc&limit=200");
+  };
+  window.API.setListingStatus = async function (id, status, reason) {
+    return await rest("listings?id=eq." + encodeURIComponent(id), {
+      method: "PATCH",
+      body: { status: status, rejection_reason: reason || null, reviewed_at: new Date().toISOString() },
+      headers: { Prefer: "return=representation" }
+    });
   };
 })();

@@ -324,7 +324,7 @@
         var done = document.getElementById("doneBox");
         if (done) {
           done.style.display = "block";
-          done.innerHTML = '<h3>إعلانك اتنشر ✅</h3><p style="margin:8px 0 14px">أي حد يبحث باسم المنطقة هيلاقي إعلانك. تقدر تحذفه في أي وقت من صفحة «وحداتي».</p>' +
+          done.innerHTML = '<h3>وصلنا إعلانك ✅</h3><p style="margin:8px 0 14px">إعلانك دلوقتي <b>قيد المراجعة</b>. بعد ما تتم الموافقة عليه هيظهر لكل الزوار في البحث باسم المنطقة، وهتشوف حالته في صفحة «وحداتي».</p>' +
             '<a class="btn p" href="property.html?id=' + encodeURIComponent(row.id) + '">شوف إعلانك</a> ' +
             '<a class="btn o" href="my-listings.html">وحداتي</a>';
         }
@@ -392,7 +392,12 @@
       listHtml += '<div class="empty">مفيش إعلانات لسه.<br><a class="btn p" style="margin-top:12px" href="add-listing.html">أضف وحدتك الأولى</a></div>';
     } else {
       listHtml += '<div class="grid g3">' + items.map(function (p) {
-        return '<div style="display:flex;flex-direction:column;gap:8px">' + cardHtml(p) +
+        var stBadge = p.status === "published" ? '<span class="bdg" style="background:#1f7a4d">منشور</span>'
+          : p.status === "rejected" ? '<span class="bdg" style="background:#b42318">مرفوض</span>'
+          : p.status === "hidden" ? '<span class="bdg" style="background:#6b7280">موقوف</span>'
+          : '<span class="bdg gold">قيد المراجعة</span>';
+        var rej = p.status === "rejected" && p.rejection_reason ? '<div class="note" style="margin:0;font-size:13px">سبب الرفض: ' + esc(p.rejection_reason) + '</div>' : '';
+        return '<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:6px;flex-wrap:wrap">' + stBadge + '</div>' + cardHtml(p) + rej +
           '<div style="display:flex;gap:6px"><button class="btn g sm" style="flex:1" data-sold="' + esc(p.id) + '" data-title="' + esc(p.title) + '" data-price="' + esc(p.price) + '">تم البيع</button>' +
           '<button class="btn o sm" data-del="' + esc(p.id) + '">حذف</button></div>' +
           '<div class="saleForm" id="sf-' + esc(p.id) + '" style="display:none"></div></div>';
