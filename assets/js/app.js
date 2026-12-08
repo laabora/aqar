@@ -344,7 +344,11 @@
             '<a class="btn o" href="my-listings.html">وحداتي</a>';
         }
       } catch (err) {
-        setStatus("حصلت مشكلة: " + err.message, true);
+        if (String(err.message).indexOf("contact_blocked") > -1) {
+          setStatus("شيل أي رقم تليفون أو إيميل أو لينك من العنوان أو الوصف. التواصل بيتم جوه الموقع بعد ما الصفقة تتسجل.", true);
+        } else {
+          setStatus("حصلت مشكلة: " + err.message, true);
+        }
       } finally {
         submitBtn.disabled = false;
       }
@@ -569,7 +573,23 @@
       if (!text) return;
       input.value = "";
       try { await API.sendMessage(current, text); await load(); }
-      catch (err) { alert("تعذر الإرسال: " + err.message); input.value = text; }
+      catch (err) {
+        if (String(err.message).indexOf("contact_blocked") > -1) {
+          var warn = document.getElementById("chatWarn");
+          if (!warn) {
+            warn = document.createElement("div");
+            warn.id = "chatWarn";
+            warn.className = "note";
+            warn.style.marginTop = "8px";
+            document.getElementById("chatForm").parentNode.appendChild(warn);
+          }
+          warn.textContent = "التواصل بيتم جوه الموقع لحد ما الصفقة تتسجل، فمينفعش تبعت أرقام تليفون أو إيميلات أو لينكات.";
+          input.value = text;
+        } else {
+          alert("تعذر الإرسال: " + err.message);
+          input.value = text;
+        }
+      }
     });
     setInterval(function () { load(false); }, 5000);
   }
