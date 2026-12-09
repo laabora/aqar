@@ -257,3 +257,19 @@ footer .bottom{border-top:1px solid #1b344b;margin-top:24px;padding-top:16px;fon
 html[dir="ltr"] header .wrap { flex-wrap: wrap; row-gap: 8px; }
 html[dir="ltr"] header nav { flex-wrap: wrap; row-gap: 6px; }
 html[dir="ltr"] header nav a { white-space: nowrap; }
+
+/* ---- app download ---- */
+.appband{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:var(--radius);padding:22px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;box-shadow:var(--shadow2)}
+.appband h2{color:#fff;font-size:22px;margin-bottom:4px}
+.appband p{color:#cbd8e3;font-size:14.5px;line-height:1.75}
+.appband .meta{color:#9fb2c2;font-size:12.5px;margin-top:8px}
+.appband .acts{display:flex;gap:10px;flex-wrap:wrap}
+.appicon{width:62px;height:62px;border-radius:15px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:26px;flex:none}
+.heroapp{margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.heroapp small{color:#e9e3d5;font-size:12.5px}
+.heroapp small a{color:#fff;text-decoration:underline}
+.appsteps{display:grid;gap:12px;margin-top:14px}
+.appstep{background:#fff;border:1px solid var(--line);border-radius:13px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.appstep .n{width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.appstep p{color:var(--mut);font-size:14.5px}
+.appstep b{color:var(--navy)}
