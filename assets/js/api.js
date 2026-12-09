@@ -198,7 +198,7 @@
           var fs = Math.max(14, Math.round(w * 0.026));
           ctx.font = "700 " + fs + "px system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif";
           ctx.textBaseline = "alphabetic";
-          var label = "دارك";
+          var label = "ديارك";
           var pad = Math.round(fs * 0.7);
           var tw = ctx.measureText(label).width;
           var bx = pad;

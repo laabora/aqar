@@ -3,23 +3,23 @@
   var E = {
     /* login */
     "حساب جديد": "Create an account", "حسابك": "Your account",
-    "دخول / حساب جديد | دارك": "Sign in / Create an account | Darak",
+    "دخول / حساب جديد | ديارك": "Sign in / Create an account | Deyarak",
     "سجل دخول أو اعمل حساب": "Sign in or create an account",
 
     /* messages */
-    "المحادثات": "Conversations", "رسايلي | دارك": "My messages | Darak",
+    "المحادثات": "Conversations", "رسايلي | ديارك": "My messages | Deyarak",
     "كل الكلام بين البائع والمشتري بيمشي هنا على الموقع. أرقام التواصل بتتفتح للطرفين بعد دفع عمولة الموقع (١٪)، والإدارة بتشوف المحادثات للمتابعة.": "Everything between the buyer and the owner runs here on the site. Contact numbers open for both sides after the site commission (1%) is paid, and the admin can see the conversations for follow-up.",
 
     /* wanted */
     "/ مطلوب وحدة": "/ Wanted", "طلبات مفتوحة": "Open requests",
     "مش لاقي الوحدة اللي بتدور عليها؟ اكتب طلبك بالتفاصيل، وأصحاب الوحدات اللي عندهم اللي يناسبك هيكلموك من هنا.": "Cannot find the property you are after? Write your request in detail, and owners with something suitable will message you from here.",
-    "مطلوب وحدة | دارك": "Wanted | Darak",
+    "مطلوب وحدة | ديارك": "Wanted | Deyarak",
 
     /* compare */
     "/ مقارنة": "/ Compare",
     "اختار لحد ٣ وحدات من صفحة الوحدات بدوسة «⇄» على الكارت، وهتلاقيهم هنا جنب بعض.": "Pick up to 3 properties on the properties page with the \"⇄\" button, and you will find them here side by side.",
     "مقارنة الوحدات": "Compare properties",
-    "مقارنة الوحدات | دارك": "Compare properties | Darak",
+    "مقارنة الوحدات | ديارك": "Compare properties | Deyarak",
 
     /* contact */
     "أرقامنا": "Our numbers", "أي مبلغ أو عمولة بيتكتب في اتفاق قبل بدء الشغل.": "Any amount or commission is written in an agreement before work starts.",
@@ -29,14 +29,14 @@
     "البريد الإلكتروني": "Email", "العنوان": "Address", "تليفون": "Phone",
     "التواصل بين المشتري وصاحب الوحدة بيمشي في شات الموقع، وبيتفضل موثق عند الطرفين. مفيش أرقام ولا لينكات بتتبادل على الموقع.": "Contact between the buyer and the owner runs in the site chat and stays on record for both sides. No numbers or links are exchanged on the site.",
     "الكلام كله جوه الموقع": "Everything stays on the site", "بيانات الشركة": "Company details",
-    "تواصل معنا | دارك": "Contact us | Darak",
+    "تواصل معنا | ديارك": "Contact us | Deyarak",
     "دور على الوحدة اللي تناسبك وابدأ كلام مع صاحبها من صفحة الإعلان. ولو عندك وحدة للبيع أو الإيجار، انشرها مجانًا.": "Find the property that suits you and start talking to its owner from the listing page. If you have a property to sell or rent, list it for free.",
     "قوللنا بتدور على إيه": "Tell us what you are looking for",
     "كل التواصل بين المشتري وصاحب الوحدة بيتم جوه الموقع، من شات الإعلان.": "All contact between the buyer and the owner happens on the site, in the listing chat.",
     "مواعيد العمل": "Working hours",
 
     /* about */
-    "دارك شركة بتشتغل في السوق المصري في بيع وشراء وتأجير العقارات وإدارة الأملاك. بدأنا من فكرة بسيطة: العميل محتاج حد يقول له الحقيقة عن الوحدة والسعر، مش حد يبيع له بأي طريقة.": "Darak works in the Egyptian market in buying, selling, renting and managing property. We started from a simple idea: a client needs someone who tells them the truth about a unit and its price, not someone who sells at any cost.",
+    "ديارك شركة بتشتغل في السوق المصري في بيع وشراء وتأجير العقارات وإدارة الأملاك. بدأنا من فكرة بسيطة: العميل محتاج حد يقول له الحقيقة عن الوحدة والسعر، مش حد يبيع له بأي طريقة.": "Deyarak works in the Egyptian market in buying, selling, renting and managing property. We started from a simple idea: a client needs someone who tells them the truth about a unit and its price, not someone who sells at any cost.",
     "بتتعامل مع نفس الشخص من البداية للنهاية.": "You deal with the same person from start to finish.",
     "بعد التوقيع بنكمل معاك في التوثيق والمرافق لحد التسليم.": "After signing we stay with you through registration and utilities until handover.",
     "بنبني ثقة قبل ما نبيع وحدة": "We build trust before we sell a property",
@@ -47,7 +47,7 @@
     "شوف الوحدات المتاحة دلوقتي، وكل وحدة فيها تفاصيلها وصورها وسعرها.": "See the properties available now, each with its details, photos and price.",
     "طريقة شغلنا": "How we work", "عايز تعرف أكتر عن شغلنا؟": "Want to know more about how we work?",
     "على أي طلب معاينة أو استفسار.": "on any viewing request or enquiry.",
-    "عن الشركة | دارك": "About us | Darak",
+    "عن الشركة | ديارك": "About us | Deyarak",
     "فريق إدارة أملاك": "Property management team", "فريق بيع وإيجار": "Sales and rentals team",
     "متابعة ورقية وقانونية": "Paperwork and legal follow-up", "متوسط الرد": "Average reply", "المعاينة": "Viewing",
     "مجانية ومن غير أي التزام.": "free and with no obligation.",
@@ -60,16 +60,16 @@
     "المرفوضة": "Rejected", "المنشورة": "Published", "توثيق الملكية": "Ownership verification",
     "راجع الإعلانات قبل ما تنزل، وشوف الفواتير المستحقة.": "Review listings before they go live and check the invoices due.",
     "طلبات الترويج": "Promotion requests", "قيد المراجعة": "Under review",
-    "لوحة الإدارة": "Admin panel", "لوحة الإدارة | دارك": "Admin panel | Darak",
+    "لوحة الإدارة": "Admin panel", "لوحة الإدارة | ديارك": "Admin panel | Deyarak",
     "⚙ إعدادات الباقات": "⚙ Package settings",
 
     /* invoice + card */
     "اطبعها أو احفظها PDF من زر الطباعة.": "Print it or save it as PDF from the print button.",
     "بنحمّل الفاتورة…": "Loading the invoice…", "رجوع": "Back", "طباعة / حفظ PDF": "Print / save PDF",
     "فاتورة": "Invoice", "فاتورة نسبة الموقع": "Site commission invoice",
-    "فاتورة نسبة الموقع | دارك": "Site commission invoice | Darak",
+    "فاتورة نسبة الموقع | ديارك": "Site commission invoice | Deyarak",
     "بنحمّل الكارت…": "Loading the card…",
-    "كارت الوحدة | دارك": "Property card | Darak",
+    "كارت الوحدة | ديارك": "Property card | Deyarak",
     "🖨️ حفظ / طباعة PDF": "🖨️ Save / print PDF",
     "كارت وحدة": "Property card", "رجوع للوحدة": "Back to the property",
     "اكتب اسم المنطقة…": "Type the area name…"
