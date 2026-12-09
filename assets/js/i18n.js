@@ -24,8 +24,8 @@
     "روابط": "Links",
     "تواصل": "Contact",
     "السبت إلى الخميس، من 10 صباحًا إلى 7 مساءً": "Saturday to Thursday, 10am to 7pm",
-    "ديارك": "Deyarak",
-    "ديارك | شقق وفيلات ومكاتب للبيع والإيجار في مصر": "Deyarak | Apartments, villas and offices for sale and rent in Egypt",
+    "دارك": "Darak",
+    "دارك | شقق وفيلات ومكاتب للبيع والإيجار في مصر": "Darak | Apartments, villas and offices for sale and rent in Egypt",
     "بيع وشراء وتأجير وإدارة العقارات. بنمشي معاك من أول المعاينة لحد تسليم المفتاح وتوثيق العقد.": "Buying, selling, renting and property management. We stay with you from the first viewing to the handover and the registered contract.",
     "بيع · شراء · إيجار · إدارة أملاك": "Sales · Purchases · Rentals · Property management",
     "بحث": "Search",
@@ -75,7 +75,7 @@
     "مناطق بنشتغل فيها": "Areas we cover",
     "اضغط على المنطقة تشوف الوحدات المتاحة فيها.": "Tap an area to see the properties available there.",
     "عدد الوحدات في كل منطقة بيتحدث تلقائيًا من بيانات الموقع.": "The number of units per area updates automatically from the site data.",
-    "ليه تتعامل مع ديارك": "Why work with Deyarak",
+    "ليه تتعامل مع دارك": "Why work with Darak",
     "ثلاث حاجات بتفرق فعلاً وقت الشراء أو البيع.": "Three things that really make a difference when buying or selling.",
     "سعر مبني على السوق": "A market-based price",
     "بنحسب السعر من صفقات قريبة في نفس المنطقة، مش من تقدير. وبنقولك لو السعر أعلى من قيمته.": "We price from recent deals in the same area, not from guesswork, and we tell you when a price is above its value.",
@@ -130,7 +130,7 @@
 
     /* ---------- properties list ---------- */
     "الوحدات المتاحة": "Available properties",
-    "الوحدات المتاحة | ديارك": "Available properties | Deyarak",
+    "الوحدات المتاحة | دارك": "Available properties | Darak",
     "اختار النوع والمنطقة والميزانية، والنتائج بتتحدث فورًا.": "Choose the type, area and budget, and the results update instantly.",
     "الميزانية (للبيع)": "Budget (for sale)",
     "ابحث بالمنطقة": "Search by area",
@@ -144,18 +144,18 @@
     /* ---------- property detail ---------- */
     "الوحدة غير موجودة": "Property not found",
     "اختار وحدة من القائمة لعرض تفاصيلها.": "Pick a property from the list to see its details.",
-    "تفاصيل الوحدة | ديارك": "Property details | Deyarak",
+    "تفاصيل الوحدة | دارك": "Property details | Darak",
 
     /* ---------- estimate ---------- */
     "تقدير سعر": "Price estimate",
     "تقدير مبدئي": "Preliminary estimate",
-    "قدّر سعر وحدتك | ديارك": "Estimate your property price | Deyarak",
+    "قدّر سعر وحدتك | دارك": "Estimate your property price | Darak",
     "اختار المنطقة واكتب المساحة، وهنعرضلك نطاق تقديري لسعر الوحدة، مبني على أسعار إعلانات معلنة في نفس المنطقة.": "Choose the area and enter the size, and we will show an indicative price range for the unit, based on advertised prices in the same area.",
     "المساحة (م²)": "Size (m²)",
     "احسب التقدير": "Calculate the estimate",
 
     /* ---------- favorites ---------- */
-    "المفضلة | ديارك": "Favorites | Deyarak",
+    "المفضلة | دارك": "Favorites | Darak",
     "الوحدات اللي حفظتها. لو سعر وحدة نزل، هتلاقي علامة «نزل السعر» عليها.": "The properties you saved. If a price drops, you will see a \"price dropped\" badge on it.",
     "دوس على القلب في أي وحدة عشان تحفظها هنا وتتابع سعرها.": "Tap the heart on any property to save it here and follow its price.",
     "مفضلتك فاضية": "Your favorites are empty",

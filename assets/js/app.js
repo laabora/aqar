@@ -1551,7 +1551,7 @@
     var priceAr = priceText(p);
     root.innerHTML = '<div class="cardpdf" style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px">' +
       '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2px solid var(--navy);padding-bottom:12px;margin-bottom:14px">' +
-        '<div><div style="font-size:19px;font-weight:800;color:var(--navy)">' + esc(S.brand || "ديارك") + '</div>' +
+        '<div><div style="font-size:19px;font-weight:800;color:var(--navy)">' + esc(S.brand || "دارك") + '</div>' +
         '<div style="font-size:11px;color:var(--mut);letter-spacing:1.5px;margin-top:2px">' + esc(S.brandEn || "") + '</div></div>' +
         '<div style="font-size:11.5px;color:var(--mut);text-align:left;line-height:1.7">كارت وحدة<br>' + arD(new Date()) + '</div>' +
       '</div>' +
@@ -1565,7 +1565,7 @@
       '<table class="tbl" style="width:100%;margin-bottom:12px">' + rows.map(function (x) { return '<tr><th style="text-align:right;width:36%;font-size:12.5px">' + esc(x[0]) + '</th><td style="font-size:12.5px">' + esc(String(x[1])) + '</td></tr>'; }).join("") + '</table>' +
       (p.description ? '<div style="font-size:12.5px;color:#334;line-height:1.9;margin-bottom:12px">' + esc(String(p.description).slice(0, 700)) + '</div>' : '') +
       '<div style="border-top:1px solid var(--line);padding-top:10px;font-size:12.5px;color:#334;line-height:1.9">' + contact.map(esc).join("<br>") + '</div>' +
-      '<div style="font-size:11px;color:var(--mut);margin-top:8px;line-height:1.8">الوحدة معروضة من خلال ' + esc(S.brand || "ديارك") + '. المواصفات والسعر مكتوبين من صاحب الإعلان، ويتم التأكد منهم قبل إتمام أي صفقة.</div>' +
+      '<div style="font-size:11px;color:var(--mut);margin-top:8px;line-height:1.8">الوحدة معروضة من خلال ' + esc(S.brand || "دارك") + '. المواصفات والسعر مكتوبين من صاحب الإعلان، ويتم التأكد منهم قبل إتمام أي صفقة.</div>' +
     '</div>';
     var pb = document.getElementById("printBtn");
     if (pb) pb.addEventListener("click", function () { window.print(); });
