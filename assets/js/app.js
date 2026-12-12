@@ -926,15 +926,24 @@
       });
     });
     box.querySelectorAll("[data-del]").forEach(function (b) {
+      var t = null;
+      function disarm() {
+        if (t) { clearTimeout(t); t = null; }
+        b.removeAttribute("data-armed");
+        b.textContent = "حذف";
+      }
       b.addEventListener("click", async function () {
         if (b.getAttribute("data-armed") !== "1") {
           b.setAttribute("data-armed", "1");
           b.textContent = "متأكد؟ اضغط تاني";
+          toast("اضغط الزرار تاني عشان الحذف يتم");
+          t = setTimeout(disarm, 6000);
           return;
         }
+        if (t) { clearTimeout(t); t = null; }
         b.disabled = true; b.textContent = "بنحذف…";
         try { await API.remove(b.getAttribute("data-del")); initMine(); }
-        catch (e) { toast("تعذر الحذف: " + e.message); b.disabled = false; b.textContent = "حذف"; }
+        catch (e) { toast("تعذر الحذف: " + e.message); b.disabled = false; disarm(); }
       });
     });
     box.querySelectorAll("[data-edit]").forEach(function (b) {
