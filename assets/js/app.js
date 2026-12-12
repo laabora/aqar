@@ -233,6 +233,24 @@
   }
   function renderInto(el, items) { if (el) el.innerHTML = items.map(cardHtml).join(""); }
 
+  /* حالة فاضية: مفيش إعلانات خالص، أو مفيش نتائج للفلتر */
+  function emptyListingsHtml(mode) {
+    var en = enMode();
+    if (mode === "filter") {
+      return '<h3 style="color:var(--navy);margin-bottom:6px">' + (en ? "No properties match these filters" : "مفيش وحدات مطابقة للفلتر ده") + '</h3>' +
+        '<p>' + (en ? "Try widening the budget or changing the area." : "جرّب توسّع الميزانية أو تغيّر المنطقة.") + '</p>' +
+        '<a class="btn o" style="margin-top:14px" href="properties.html">' + (en ? "Show all properties" : "شوف كل الوحدات") + '</a>';
+    }
+    return '<h3 style="color:var(--navy);margin-bottom:6px">' + (en ? "No listings yet" : "لسه مفيش إعلانات") + '</h3>' +
+      '<p style="max-width:540px;margin:8px auto 0;line-height:1.9">' + (en
+        ? "The first property published and reviewed will appear here. You can list yours for sale or rent now."
+        : "أول وحدة تتنشر وتتراجع هتظهر هنا. تقدر تعرض وحدتك للبيع أو الإيجار دلوقتي.") + '</p>' +
+      '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px">' +
+        '<a class="btn p" href="add-listing.html">' + (en ? "List your property" : "اعرض وحدتك") + '</a>' +
+        '<a class="btn o" href="estimate.html">' + (en ? "Estimate your price" : "قدّر سعر وحدتك") + '</a>' +
+      '</div>';
+  }
+
   /* ---------------- home ---------------- */
   async function initHome() {
     var grid = document.getElementById("featured");
@@ -255,11 +273,19 @@
     }
     renderInto(grid, items);
     if (stat) stat.textContent = total;
+    var homeEmpty = document.getElementById("featuredEmpty");
+    if (grid) grid.style.display = items.length ? "" : "none";
+    if (homeEmpty) {
+      if (items.length) { homeEmpty.style.display = "none"; }
+      else { homeEmpty.innerHTML = emptyListingsHtml("none"); homeEmpty.style.display = "block"; }
+    }
     if (chips) {
       chips.innerHTML = Object.keys(areas).sort(function (a, b) { return areas[b] - areas[a]; }).map(function (a) {
         return '<a class="chip" href="properties.html?area=' + encodeURIComponent(a) + '">' + esc(a) + ' <b style="color:var(--gold-d)">' + areas[a] + '</b></a>';
       }).join("");
     }
+    var areasSec = document.getElementById("areasSection");
+    if (areasSec) areasSec.style.display = Object.keys(areas).length ? "" : "none";
     var form = document.getElementById("quickSearch");
     if (form) form.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -415,7 +441,16 @@
       lastItems = res.items;
       if (mapOn && LISTMAP) mapDraw(LISTMAP, res.items);
       if (countEl) countEl.textContent = res.items.length ? (enMode() ? ("Results: " + res.total + (Number(res.total) === 1 ? " property" : " properties")) : ("النتائج: " + res.total + " وحدة")) : "";
-      if (empty) empty.style.display = res.items.length ? "none" : "block";
+      if (empty) {
+        if (res.items.length) { empty.style.display = "none"; }
+        else {
+          var anyListings = DEMO.length;
+          if (API.enabled) { try { anyListings = await API.count(); } catch (e) {} }
+          var filtered = !!(state.area || state.purpose || state.type || state.budget || state.beds || state.furnished);
+          empty.innerHTML = emptyListingsHtml(anyListings && filtered ? "filter" : "none");
+          empty.style.display = "block";
+        }
+      }
       var note = document.getElementById("demoNote");
       if (note) note.style.display = usedDemo && !API.enabled ? "block" : "none";
     }
