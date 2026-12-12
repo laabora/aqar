@@ -1,4 +1,4 @@
-var CACHE = "aqar-v41";
+var CACHE = "aqar-v42";
 var SHELL = ["./", "./index.html", "./properties.html", "./estimate.html", "./favorites.html",
   "./assets/css/style.css", "./assets/js/config.js", "./assets/js/api.js",
   "./assets/js/data.js", "./assets/js/app.js", "./assets/img/favicon-32.png", "./manifest.webmanifest"];

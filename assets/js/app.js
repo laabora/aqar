@@ -274,6 +274,8 @@
     renderInto(grid, items);
     if (stat) stat.textContent = total;
     var homeEmpty = document.getElementById("featuredEmpty");
+    var homeHead = document.getElementById("featuredHead");
+    if (homeHead) homeHead.style.display = items.length ? "" : "none";
     if (grid) grid.style.display = items.length ? "" : "none";
     if (homeEmpty) {
       if (items.length) { homeEmpty.style.display = "none"; }
