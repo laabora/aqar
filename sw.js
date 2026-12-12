@@ -1,7 +1,7 @@
-var CACHE = "aqar-v39";
+var CACHE = "aqar-v40";
 var SHELL = ["./", "./index.html", "./properties.html", "./estimate.html", "./favorites.html",
   "./assets/css/style.css", "./assets/js/config.js", "./assets/js/api.js",
-  "./assets/js/data.js", "./assets/js/app.js", "./assets/img/favicon.svg", "./manifest.webmanifest"];
+  "./assets/js/data.js", "./assets/js/app.js", "./assets/img/favicon-32.png", "./manifest.webmanifest"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
