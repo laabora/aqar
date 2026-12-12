@@ -209,7 +209,7 @@ footer .bottom{border-top:1px solid #1b344b;margin-top:24px;padding-top:16px;fon
 .bdg.drop{background:#c2185b}
 
 /* watermark pill on listing cards */
-.pcard .ph::after{content:"الواحة للعقارات";position:absolute;inset-inline-start:10px;bottom:8px;font-size:11px;font-weight:700;color:#fff;background:rgba(13,43,71,.42);padding:2px 8px;border-radius:999px;pointer-events:none;letter-spacing:.2px}
+.pcard .ph::after{content:"ديارك";position:absolute;inset-inline-start:10px;bottom:8px;font-size:11px;font-weight:700;color:#fff;background:rgba(13,43,71,.42);padding:2px 8px;border-radius:999px;pointer-events:none;letter-spacing:.2px}
 
 /* mobile header: account buttons live in the burger menu */
 @media(max-width:1099px){
