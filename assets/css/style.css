@@ -273,3 +273,11 @@ html[dir="ltr"] header nav a { white-space: nowrap; }
 .appstep .n{width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
 .appstep p{color:var(--mut);font-size:14.5px}
 .appstep b{color:var(--navy)}
+
+/* زرار إظهار/إخفاء الباسورد جوه خانة الباسورد */
+.pw-wrap{position:relative;display:block}
+.pw-wrap>input{padding-inline-end:46px}
+.pw-toggle{position:absolute;inset-inline-end:5px;top:50%;transform:translateY(-50%);width:34px;height:34px;padding:0;border:0;border-radius:8px;background:transparent;color:#6b7885;cursor:pointer;display:grid;place-items:center;z-index:1}
+.pw-toggle:hover{background:#eef1f4;color:var(--navy)}
+.pw-toggle:focus-visible{outline:2px solid #c9a24a;outline-offset:1px}
+.pw-toggle svg{width:20px;height:20px;display:block}

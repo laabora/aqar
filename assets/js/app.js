@@ -1606,8 +1606,44 @@
     if (pb) pb.addEventListener("click", function () { window.print(); });
   }
 
+  /* زرار إظهار/إخفاء الباسورد في كل خانة باسورد */
+  function initPasswordToggles() {
+    var EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 12S6 5.8 12 5.8 21.8 12 21.8 12 18 18.2 12 18.2 2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="2.9"/></svg>';
+    var EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 12S6 5.8 12 5.8 21.8 12 21.8 12 18 18.2 12 18.2 2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="2.9"/><path d="M4 20 20 4"/></svg>';
+    [].forEach.call(document.querySelectorAll('input[type="password"]'), function (inp) {
+      if (inp.getAttribute("data-pw")) return;
+      inp.setAttribute("data-pw", "1");
+      var wrap = document.createElement("span");
+      wrap.className = "pw-wrap";
+      inp.parentNode.insertBefore(wrap, inp);
+      wrap.appendChild(inp);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pw-toggle";
+      btn.setAttribute("aria-pressed", "false");
+      var setLabel = function (shown) {
+        var t = enMode() ? (shown ? "Hide password" : "Show password") : (shown ? "إخفاء الباسورد" : "إظهار الباسورد");
+        btn.setAttribute("aria-label", t);
+        btn.setAttribute("title", t);
+      };
+      btn.innerHTML = EYE;
+      setLabel(false);
+      btn.addEventListener("click", function () {
+        var show = inp.type === "password";
+        inp.type = show ? "text" : "password";
+        btn.innerHTML = show ? EYE_OFF : EYE;
+        btn.setAttribute("aria-pressed", show ? "true" : "false");
+        setLabel(show);
+        inp.focus();
+        try { var v = inp.value; inp.setSelectionRange(v.length, v.length); } catch (e) {}
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", async function () {
     initNav();
+    initPasswordToggles();
     wireSite();
     var page = document.body.getAttribute("data-page") || "";
     var isDetail = !!document.getElementById("detailRoot");
