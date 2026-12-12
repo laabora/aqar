@@ -112,7 +112,7 @@
     "بنقيّم وحدتك بسعر السوق الحقيقي، وبنعرضها على مشترين جاهزين، وبنفاوض لحد أفضل سعر.": "We value your property at the real market price, present it to ready buyers and negotiate to the best price.",
     "بيع وإيجار": "Sale and rent",
     "وحدات مختارة": "Selected units",
-    "وحدة في الكتالوج": "units in the catalogue",
+    "وحدة متاحة": "properties available",
     "بيع وشراء": "Buying and selling",
     "إدارة أملاك": "Property management",
     "بناخد بالنا من وحدتك: تحصيل الإيجار، الصيانة، والمستأجرين، بتقرير شهري.": "We look after your property: rent collection, maintenance and tenants, with a monthly report.",
